@@ -4,11 +4,27 @@
 
 body {
   margin: 0;
-  width: 320px;
+  width: 460px;
+  max-height: 600px;
   font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
   background: #0f172a;
   color: #e2e8f0;
   font-size: 13px;
+}
+
+body.full-tab {
+  width: 100%;
+  max-height: none;
+  padding: 20px;
+}
+
+body.full-tab .container {
+  max-width: 820px;
+  margin: 0 auto;
+}
+
+body.full-tab .ai-response {
+  max-height: none;
 }
 
 .container {
@@ -220,14 +236,12 @@ textarea {
 
 .ai-response {
   margin-top: 8px;
-  padding: 8px;
+  padding: 10px;
   background: #0f172a;
   border: 1px solid #334155;
   border-radius: 6px;
-  max-height: 160px;
-  overflow-y: auto;
   white-space: pre-wrap;
-  line-height: 1.4;
+  line-height: 1.45;
 }
 
 .hidden {

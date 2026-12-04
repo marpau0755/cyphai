@@ -6,7 +6,15 @@ const filterClutter = document.getElementById("filter-clutter");
 const scanScamBtn = document.getElementById("scan-scam-btn");
 const scamStatus = document.getElementById("scam-status");
 
+const openTabBtn = document.getElementById("open-tab");
 const openOptionsBtn = document.getElementById("open-options");
+
+const urlParams = new URLSearchParams(location.search);
+const pinnedTabId = urlParams.get("tabId") ? Number(urlParams.get("tabId")) : null;
+if (pinnedTabId) {
+  document.body.classList.add("full-tab");
+  openTabBtn?.classList.add("hidden");
+}
 
 const aiEngineLabel = document.getElementById("ai-engine-label");
 const webgpuControls = document.getElementById("webgpu-controls");
@@ -146,6 +154,12 @@ async function saveSettings() {
 
 aiFilterInput.addEventListener("change", saveSettings);
 
+openTabBtn?.addEventListener("click", async () => {
+  const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+  const targetUrl = chrome.runtime.getURL(`popup/popup.html?tabId=${tab?.id || ""}`);
+  chrome.tabs.create({ url: targetUrl });
+});
+
 openOptionsBtn.addEventListener("click", () => {
   chrome.runtime.openOptionsPage();
 });
@@ -274,8 +288,12 @@ aiAskBtn.addEventListener("click", async () => {
   aiResponse.textContent = "Reading page & asking AI...";
 
   try {
-    const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-    const pageContextRes = await chrome.tabs.sendMessage(tab.id, { type: "EXTRACT_PAGE_CONTEXT" });
+    let targetTabId = pinnedTabId;
+    if (!targetTabId) {
+      const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+      targetTabId = tab?.id;
+    }
+    const pageContextRes = await chrome.tabs.sendMessage(targetTabId, { type: "EXTRACT_PAGE_CONTEXT" });
     const pageContext = `Title: ${pageContextRes?.title || ""}\nURL: ${pageContextRes?.url || ""}\n\n${pageContextRes?.text || ""}`;
 
     const reply = await chrome.runtime.sendMessage({
