@@ -1,0 +1,209 @@
+.pagelens-hidden {
+  display: none !important;
+}
+
+/* Basic clutter reduction when enabled */
+.pagelens-enabled.pagelens-filter-clutter aside,
+.pagelens-enabled.pagelens-filter-clutter [role="complementary"],
+.pagelens-enabled.pagelens-filter-clutter .sidebar,
+.pagelens-enabled.pagelens-filter-clutter #sidebar {
+  display: none !important;
+}
+
+/* Mature / NSFW basic wrappers */
+.pagelens-enabled.pagelens-filter-mature [data-nsfw="true"],
+.pagelens-enabled.pagelens-filter-mature .nsfw,
+.pagelens-enabled.pagelens-filter-mature [aria-label*="NSFW" i],
+.pagelens-enabled.pagelens-filter-mature [aria-label*="18+" i] {
+  filter: blur(14px) !important;
+  transition: filter 0.2s ease;
+}
+
+.pagelens-enabled.pagelens-filter-mature [data-nsfw="true"]:hover,
+.pagelens-enabled.pagelens-filter-mature .nsfw:hover {
+  filter: none !important;
+}
+
+/* Focus layout: center primary reading/feed column */
+.pagelens-enabled.pagelens-layout-focus main,
+.pagelens-enabled.pagelens-layout-focus [role="main"] {
+  max-width: 760px !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+}
+
+/* Compact layout: tighten vertical spacing */
+.pagelens-enabled.pagelens-layout-compact article,
+.pagelens-enabled.pagelens-layout-compact [role="article"] {
+  margin-top: 6px !important;
+  margin-bottom: 6px !important;
+  padding-top: 8px !important;
+  padding-bottom: 8px !important;
+}
+
+/* Scam Shield calm reassurance banner */
+#pagelens-scam-banner {
+  position: fixed;
+  top: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2147483647;
+  width: min(640px, calc(100vw - 32px));
+  background: #0f172a;
+  color: #f8fafc;
+  border: 2px solid #f59e0b;
+  border-radius: 12px;
+  box-shadow: 0 20px 45px rgba(0, 0, 0, 0.45);
+  padding: 14px 16px;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+#pagelens-scam-banner .pl-banner-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+
+#pagelens-scam-banner .pl-banner-title {
+  font-weight: 700;
+  font-size: 15px;
+  color: #fbbf24;
+}
+
+#pagelens-scam-banner .pl-banner-body {
+  color: #e2e8f0;
+  margin-bottom: 10px;
+}
+
+#pagelens-scam-banner .pl-banner-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+#pagelens-scam-banner button {
+  border: 0;
+  border-radius: 6px;
+  padding: 6px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+#pagelens-scam-banner .pl-btn-primary {
+  background: #f59e0b;
+  color: #0f172a;
+}
+
+#pagelens-scam-banner .pl-btn-secondary {
+  background: #1e293b;
+  color: #e2e8f0;
+  border: 1px solid #475569;
+}
+
+/* Zero-click auto-flagged elements: blurred, clicks disabled, React-safe CSS ::before badge */
+.pagelens-flagged {
+  position: relative !important;
+  outline: 2px solid #f59e0b !important;
+  border-radius: 10px !important;
+}
+
+.pagelens-flagged::before {
+  content: "🛡️ Flagged & clicks disabled: " attr(data-pagelens-reason);
+  display: block;
+  background: #0f172a;
+  color: #fbbf24;
+  border: 1px solid #f59e0b;
+  border-radius: 8px;
+  padding: 6px 10px;
+  margin-bottom: 8px;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.pagelens-flagged > * {
+  filter: blur(7px) !important;
+  opacity: 0.4 !important;
+  pointer-events: none !important;
+  user-select: none !important;
+  transition: filter 0.2s ease, opacity 0.2s ease;
+}
+
+/* Link Click-Guard confirmation modal */
+#pagelens-link-guard {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483647;
+  background: rgba(15, 23, 42, 0.72);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+#pagelens-link-guard .pl-guard-card {
+  width: min(460px, 100%);
+  background: #0f172a;
+  color: #f8fafc;
+  border: 2px solid #f59e0b;
+  border-radius: 12px;
+  padding: 18px;
+  box-shadow: 0 24px 48px rgba(0, 0, 0, 0.55);
+}
+
+#pagelens-link-guard h3 {
+  margin: 0 0 8px;
+  color: #fbbf24;
+  font-size: 16px;
+}
+
+#pagelens-link-guard p {
+  margin: 0 0 10px;
+  color: #cbd5e1;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+#pagelens-link-guard .pl-guard-dest {
+  background: #1e293b;
+  border: 1px solid #475569;
+  border-radius: 6px;
+  padding: 8px 10px;
+  font-family: monospace;
+  font-size: 12px;
+  color: #fca5a5;
+  word-break: break-all;
+  margin-bottom: 14px;
+}
+
+#pagelens-link-guard .pl-guard-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+#pagelens-link-guard .pl-guard-safe {
+  background: #f59e0b;
+  color: #0f172a;
+  border: 0;
+  border-radius: 6px;
+  padding: 7px 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+#pagelens-link-guard .pl-guard-proceed {
+  background: #1e293b;
+  color: #94a3b8;
+  border: 1px solid #475569;
+  border-radius: 6px;
+  padding: 7px 12px;
+  font-size: 12px;
+  cursor: pointer;
+}

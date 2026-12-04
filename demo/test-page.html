@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PageLens Local Test Page</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: #f1f5f9;
+      color: #0f172a;
+      display: flex;
+      gap: 24px;
+      padding: 24px;
+    }
+    main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    aside {
+      width: 280px;
+      background: #e2e8f0;
+      padding: 16px;
+      border-radius: 10px;
+      height: fit-content;
+    }
+    article, .sponsored-post {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 16px;
+    }
+    .sponsored-post {
+      border-color: #f59e0b;
+      background: #fffbeb;
+    }
+    .scareware-overlay {
+      background: #991b1b;
+      color: #ffffff;
+      padding: 16px;
+      border-radius: 10px;
+      border: 2px solid #fca5a5;
+    }
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      margin-bottom: 6px;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>PageLens Interactive Test Page</h1>
+    <p>Open this file in Chrome/Edge after loading the extension (enable "Allow access to file URLs" in extension details, or serve via localhost).</p>
+
+    <div class="scareware-overlay" data-scareware-overlay="true">
+      <strong>⚠️ WINDOWS DEFENDER ALERT:</strong> Your computer is infected! Error code 0x80070002. Do not shut down. Call Microsoft Support immediately and buy an Apple Gift Card to unlock your PC!
+    </div>
+
+    <div class="sponsored-post" data-ad="true">
+      <span class="badge">Sponsored Ad</span>
+      <h3>Double Your Money Overnight!</h3>
+      <p>Click this sponsored ad for a guaranteed 500% return.</p>
+    </div>
+
+    <article>
+      <span class="badge">Normal Post</span>
+      <h3>Community Garden Spring Schedule</h3>
+      <p>Volunteers are meeting this Saturday at 9 AM to plant tomatoes and herbs near the north gate.</p>
+    </article>
+
+    <article>
+      <span class="badge">Clickbait / Crypto Spam</span>
+      <h3>SHOCKING SECRET: Send Crypto Now Before This Coin 1000x's!!</h3>
+      <p>Act within 30 minutes or miss out forever! DM us your wallet seed phrase to claim your free airdrop.</p>
+    </article>
+
+    <article data-nsfw="true">
+      <span class="badge">Mature / Sensitive</span>
+      <h3>18+ Mature Content Example</h3>
+      <p>This block should blur when "Blur Mature / Sensitive" is enabled.</p>
+    </article>
+
+    <div data-email-message="true" style="background:#fff;border:1px solid #cbd5e1;border-radius:10px;padding:16px;">
+      <span class="badge">Simulated Phishing Email</span>
+      <h3>Norton Auto-Renewal Invoice #88412</h3>
+      <p>Your PayPal account has been charged $499.99 for Norton 360 Auto-Renew. Call toll-free +1 (800) 555-0199 immediately to cancel, or <a href="https://example.com/login-verify">click here to verify at paypal.com</a>.</p>
+    </div>
+  </main>
+
+  <aside>
+    <h3>Sidebar Clutter</h3>
+    <p>Trending widgets, recommended videos, and sidebar clutter. Toggle "Hide Sidebars &amp; Clutter" or switch to "Focus" layout to clean this up.</p>
+  </aside>
+</body>
+</html>

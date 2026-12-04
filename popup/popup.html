@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PageLens</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <div class="brand">
+        <span class="dot"></span>
+        <h1>PageLens</h1>
+      </div>
+      <div class="header-actions">
+        <label class="switch" title="Enable PageLens">
+          <input type="checkbox" id="master-toggle" />
+          <span class="slider"></span>
+        </label>
+        <button id="open-options" class="icon-btn" title="Settings">⚙️</button>
+      </div>
+    </header>
+
+    <!-- DOM cleanup & Scam Shield UI hidden for now (code preserved in content.js) -->
+    <section class="card hidden">
+      <h2>Content &amp; Scam Shield</h2>
+      <label class="row">
+        <span>🛡️ Scam Shield (Fraud &amp; Scareware)</span>
+        <input type="checkbox" id="filter-scam" />
+      </label>
+      <label class="row">
+        <span>Hide Ads &amp; Sponsored</span>
+        <input type="checkbox" id="filter-ads" />
+      </label>
+      <label class="row">
+        <span>Blur Mature / Sensitive</span>
+        <input type="checkbox" id="filter-mature" />
+      </label>
+      <label class="row">
+        <span>Hide Sidebars &amp; Clutter</span>
+        <input type="checkbox" id="filter-clutter" />
+      </label>
+      <button id="scan-scam-btn" class="secondary-btn">Scan This Page for Scams</button>
+      <div id="scam-status" class="status-line hidden"></div>
+    </section>
+
+    <section class="card">
+      <h2>Local AI Engine</h2>
+      <div id="ai-engine-label" class="muted">Mode: In-Browser WebGPU</div>
+      <div id="webgpu-controls">
+        <select id="popup-webgpu-model">
+          <option value="Llama-3.2-1B-Instruct-q4f16_1-MLC">Llama 3.2 1B (~700 MB, Fastest)</option>
+          <option value="SmolLM2-1.7B-Instruct-q4f16_1-MLC">SmolLM2 1.7B (~1.0 GB, Balanced)</option>
+          <option value="Llama-3.2-3B-Instruct-q4f16_1-MLC">Llama 3.2 3B (~1.8 GB, Smarter)</option>
+        </select>
+        <button id="load-webgpu-btn" class="primary-btn">Load Local AI (Free, Offline)</button>
+        <button id="unload-webgpu-btn" class="danger-btn hidden">Stop / Unload Model</button>
+        <div id="webgpu-progress-wrap" class="progress-wrap hidden">
+          <div id="webgpu-progress-bar" class="progress-bar"></div>
+        </div>
+        <div id="webgpu-status" class="status-line">Not loaded yet (click to download &amp; start)</div>
+      </div>
+    </section>
+
+    <!-- AI Feed Filter UI hidden for now (code preserved in content.js) -->
+    <section class="card hidden">
+      <h2>AI Feed Filter</h2>
+      <div class="muted">Toggle topics to auto-flag &amp; blur as you scroll (Local AI).</div>
+      <div class="chip-row" id="ai-filter-chips">
+        <button type="button" class="chip" data-topic="clickbait" data-rule="clickbait, sensational headlines, or rage-bait">Clickbait</button>
+        <button type="button" class="chip" data-topic="crypto" data-rule="crypto spam, get-rich-quick, or trading hype">Crypto Spam</button>
+        <button type="button" class="chip" data-topic="politics" data-rule="politics, elections, or political arguments">Politics</button>
+        <button type="button" class="chip" data-topic="spoilers" data-rule="movie, TV, or sports spoilers">Spoilers</button>
+      </div>
+      <input id="ai-filter-input" type="text" placeholder="Optional custom rule (e.g. diet ads)" />
+      <button id="ai-filter-btn" class="secondary-btn">Scan Page Now</button>
+      <div id="ai-filter-status" class="status-line hidden"></div>
+    </section>
+
+    <section class="card">
+      <h2>Ask AI About This Page</h2>
+      <textarea id="ai-question" rows="2" placeholder="Summarize this page or ask a question..."></textarea>
+      <button id="ai-ask" class="primary-btn">Ask Page AI</button>
+      <div id="ai-response" class="ai-response hidden"></div>
+    </section>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

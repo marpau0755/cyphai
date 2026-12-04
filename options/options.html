@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PageLens Settings</title>
+  <link rel="stylesheet" href="options.css" />
+</head>
+<body>
+  <main class="container">
+    <h1>PageLens Settings</h1>
+
+    <section class="card">
+      <h2>AI Engine Mode</h2>
+      <p class="hint">
+        Choose zero-install In-Browser WebGPU (free, private, runs on your GPU) or point to Local Ollama / a Linux box / any OpenAI-compatible API.
+      </p>
+
+      <label>
+        Provider Preset
+        <select id="ai-mode">
+          <option value="webgpu">In-Browser WebGPU (One-Click, Zero Install)</option>
+          <option value="ollama">Local Ollama (Desktop - localhost:11434)</option>
+          <option value="remote">Remote LAN / Linux Box (vLLM / Ollama)</option>
+          <option value="openai">OpenAI-Compatible Cloud API (BYOK)</option>
+        </select>
+      </label>
+
+      <div id="webgpu-section" class="sub-panel">
+        <label>
+          In-Browser Model (Cached Locally)
+          <select id="webgpu-model">
+            <option value="Llama-3.2-1B-Instruct-q4f16_1-MLC">Llama 3.2 1B Instruct (~700 MB, Fastest)</option>
+            <option value="SmolLM2-1.7B-Instruct-q4f16_1-MLC">SmolLM2 1.7B Instruct (~1.0 GB, Balanced)</option>
+            <option value="Llama-3.2-3B-Instruct-q4f16_1-MLC">Llama 3.2 3B Instruct (~1.8 GB, Smarter)</option>
+          </select>
+        </label>
+        <p class="hint">Requires Chrome or Edge with WebGPU enabled. First load downloads weights into browser cache.</p>
+      </div>
+
+      <div id="http-section" class="sub-panel hidden">
+        <label>
+          API Endpoint
+          <input type="url" id="ai-endpoint" placeholder="http://localhost:11434/v1/chat/completions" />
+        </label>
+
+        <label>
+          Model Name
+          <input type="text" id="ai-model" placeholder="llama3.2:3b" />
+        </label>
+
+        <label>
+          API Key (optional for local Ollama)
+          <input type="password" id="ai-key" placeholder="sk-..." />
+        </label>
+
+        <div id="ollama-tip" class="tip-box">
+          <strong>Ollama CORS Tip:</strong> If you get a 403 error from Ollama, start Ollama with:
+          <code>OLLAMA_ORIGINS="*" ollama serve</code>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button id="test-btn" class="secondary-btn" type="button">Test Connection</button>
+        <button id="unload-btn" class="secondary-btn" type="button">Stop / Unload Running Model</button>
+        <span id="test-status" class="status"></span>
+      </div>
+    </section>
+
+    <!-- DOM cleanup & Threat List settings hidden for now (code preserved in options.js & content.js) -->
+    <section class="card hidden">
+      <h2>Default AI Feed Filter Rule</h2>
+      <p class="hint">Plain-English rule used when you click "Apply AI Filter to Page" in the popup.</p>
+      <input type="text" id="ai-filter-rule" placeholder="e.g. hide clickbait, crypto spam, or rage-bait" />
+    </section>
+
+    <section class="card hidden">
+      <h2>Local Malware &amp; Phishing Threat List</h2>
+      <p class="hint">
+        Checks clicked links locally (zero browsing history sent). Feeds are strictly validated for plain-text hostnames and checked against a built-in safe-domain allowlist so corrupt feeds cannot block major sites.
+      </p>
+      <label>
+        Threat Feed Source
+        <select id="threat-source">
+          <option value="phishing_army">Phishing Army (Active Phishing Domains)</option>
+          <option value="openphish">OpenPhish (Community Phishing Feed)</option>
+          <option value="stevenblack">StevenBlack (Unified Adware &amp; Malware)</option>
+        </select>
+      </label>
+      <div class="actions">
+        <button id="update-threat-btn" class="secondary-btn" type="button">Update Threat List Now</button>
+        <span id="threat-status" class="status">Not updated yet</span>
+      </div>
+    </section>
+
+    <section class="card hidden">
+      <h2>Ad Action Button Toggles (Social Feeds)</h2>
+      <p class="hint">Hide sponsored/ad posts featuring these action buttons (uncheck any you still want to see).</p>
+      <div id="ad-cta-grid" class="cta-grid"></div>
+    </section>
+
+    <section class="card hidden">
+      <h2>Blocked Keywords</h2>
+      <p class="hint">One keyword or phrase per line. Matching feed items/articles will be hidden instantly.</p>
+      <textarea id="blocked-keywords" rows="5" placeholder="sponsored&#10;clickbait"></textarea>
+    </section>
+
+    <div class="actions">
+      <button id="save-btn" class="primary-btn" type="button">Save Settings</button>
+      <span id="status" class="status"></span>
+    </div>
+  </main>
+
+  <script src="options.js"></script>
+</body>
+</html>
