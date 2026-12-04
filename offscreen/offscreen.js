@@ -89,7 +89,7 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
       const reply = await engine.chat.completions.create({
         messages: message.messages,
         temperature: 0.2,
-        max_tokens: 512
+        max_tokens: 4096
       });
       return { ok: true, answer: reply?.choices?.[0]?.message?.content || "No response." };
     })()

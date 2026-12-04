@@ -33,8 +33,29 @@ const aiFilterStatus = document.getElementById("ai-filter-status");
 const aiQuestion = document.getElementById("ai-question");
 const aiAskBtn = document.getElementById("ai-ask");
 const aiResponse = document.getElementById("ai-response");
+const aiExportActions = document.getElementById("ai-export-actions");
+const exportWordBtn = document.getElementById("export-word-btn");
+const exportPdfBtn = document.getElementById("export-pdf-btn");
+
+let lastExportData = { title: "PageLens AI Output", url: "", question: "", answer: "" };
 
 let settings = null;
+
+function syncMasterState() {
+  const isEnabled = masterToggle.checked;
+  document.querySelectorAll(".container > section.card").forEach((card) => {
+    card.classList.toggle("disabled-card", !isEnabled);
+  });
+  aiAskBtn.disabled = !isEnabled;
+  aiQuestion.disabled = !isEnabled;
+  popupWebgpuModel.disabled = !isEnabled;
+  if (!isEnabled) {
+    loadWebgpuBtn.disabled = true;
+    unloadWebgpuBtn.disabled = true;
+  } else if (settings?.ai?.mode === "webgpu") {
+    refreshWebgpuStatus();
+  }
+}
 
 async function loadSettings() {
   const res = await chrome.storage.local.get("settings");
@@ -70,6 +91,7 @@ async function loadSettings() {
   if (mode === "webgpu") {
     refreshWebgpuStatus();
   }
+  syncMasterState();
 }
 
 async function refreshWebgpuStatus() {
@@ -149,7 +171,12 @@ async function saveSettings() {
 }
 
 [masterToggle, filterScam, filterAds, filterMature, filterClutter].forEach((el) => {
-  el.addEventListener("change", saveSettings);
+  el.addEventListener("change", async () => {
+    await saveSettings();
+    if (el === masterToggle) {
+      syncMasterState();
+    }
+  });
 });
 
 aiFilterInput.addEventListener("change", saveSettings);
@@ -285,6 +312,7 @@ aiAskBtn.addEventListener("click", async () => {
 
   aiAskBtn.disabled = true;
   aiResponse.classList.remove("hidden");
+  aiExportActions.classList.add("hidden");
   aiResponse.textContent = "Reading page & asking AI...";
 
   try {
@@ -302,12 +330,126 @@ aiAskBtn.addEventListener("click", async () => {
       pageContext
     });
 
-    aiResponse.textContent = reply?.ok ? reply.answer : `Error: ${reply?.error || "Unknown error"}`;
+    if (reply?.ok) {
+      aiResponse.textContent = reply.answer;
+      lastExportData = {
+        title: pageContextRes?.title || "PageLens AI Output",
+        url: pageContextRes?.url || "",
+        question,
+        answer: reply.answer
+      };
+      aiExportActions.classList.remove("hidden");
+    } else {
+      aiResponse.textContent = `Error: ${reply?.error || "Unknown error"}`;
+    }
   } catch (err) {
     aiResponse.textContent = `Error: ${err.message}`;
   } finally {
     aiAskBtn.disabled = false;
   }
+});
+
+function escapeHtml(str) {
+  return String(str || "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function markdownToHtml(md) {
+  const lines = String(md || "").split(/\r?\n/);
+  const out = [];
+  let inList = false;
+
+  for (const raw of lines) {
+    const line = raw.trim();
+    if (!line) {
+      if (inList) {
+        out.push("</ul>");
+        inList = false;
+      }
+      continue;
+    }
+    const formatInline = (txt) =>
+      escapeHtml(txt)
+        .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+        .replace(/\*(.+?)\*/g, "<em>$1</em>");
+
+    if (/^###\s+/.test(line)) {
+      if (inList) { out.push("</ul>"); inList = false; }
+      out.push(`<h3>${formatInline(line.replace(/^###\s+/, ""))}</h3>`);
+    } else if (/^##\s+/.test(line)) {
+      if (inList) { out.push("</ul>"); inList = false; }
+      out.push(`<h2>${formatInline(line.replace(/^##\s+/, ""))}</h2>`);
+    } else if (/^#\s+/.test(line)) {
+      if (inList) { out.push("</ul>"); inList = false; }
+      out.push(`<h1>${formatInline(line.replace(/^#\s+/, ""))}</h1>`);
+    } else if (/^[-*•]\s+/.test(line)) {
+      if (!inList) {
+        out.push("<ul>");
+        inList = true;
+      }
+      out.push(`<li>${formatInline(line.replace(/^[-*•]\s+/, ""))}</li>`);
+    } else {
+      if (inList) { out.push("</ul>"); inList = false; }
+      out.push(`<p>${formatInline(line)}</p>`);
+    }
+  }
+  if (inList) out.push("</ul>");
+  return out.join("\n");
+}
+
+function buildExportHtml(data) {
+  return `<!DOCTYPE html>
+<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>${escapeHtml(data.title)}</title>
+<style>
+  body { font-family: Georgia, "Times New Roman", serif; line-height: 1.6; color: #111827; max-width: 740px; margin: 36px auto; padding: 0 20px; }
+  h1 { font-size: 22px; margin-bottom: 6px; }
+  h2 { font-size: 17px; margin-top: 20px; }
+  h3 { font-size: 15px; margin-top: 16px; }
+  .meta { font-family: system-ui, sans-serif; font-size: 12px; color: #4b5563; border-bottom: 1px solid #d1d5db; padding-bottom: 10px; margin-bottom: 18px; }
+  p { margin: 0 0 12px; }
+  ul { margin: 0 0 12px 20px; }
+  li { margin-bottom: 4px; }
+</style>
+</head>
+<body>
+  <h1>${escapeHtml(data.title)}</h1>
+  <div class="meta">
+    <div><strong>Prompt:</strong> ${escapeHtml(data.question)}</div>
+    ${data.url ? `<div><strong>Source:</strong> ${escapeHtml(data.url)}</div>` : ""}
+    <div><strong>Generated:</strong> ${new Date().toLocaleString()}</div>
+  </div>
+  ${markdownToHtml(data.answer)}
+</body>
+</html>`;
+}
+
+exportWordBtn?.addEventListener("click", () => {
+  const html = buildExportHtml(lastExportData);
+  const blob = new Blob(["\ufeff", html], { type: "application/msword" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "PageLens-Output.doc";
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+});
+
+exportPdfBtn?.addEventListener("click", async () => {
+  const htmlBody = markdownToHtml(lastExportData.answer);
+  await chrome.storage.local.set({
+    pendingExport: {
+      ...lastExportData,
+      htmlBody,
+      generatedAt: new Date().toLocaleString()
+    }
+  });
+  chrome.tabs.create({ url: chrome.runtime.getURL("popup/export.html") });
 });
 
 loadSettings();

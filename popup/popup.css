@@ -87,6 +87,11 @@ h2 {
   padding: 10px;
 }
 
+.card.disabled-card {
+  opacity: 0.45;
+  pointer-events: none;
+}
+
 .row {
   display: flex;
   justify-content: space-between;
@@ -242,6 +247,17 @@ textarea {
   border-radius: 6px;
   white-space: pre-wrap;
   line-height: 1.45;
+}
+
+.export-row {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.export-row .secondary-btn {
+  margin-top: 0;
+  flex: 1;
 }
 
 .hidden {

@@ -117,6 +117,9 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
   if (message.type === "WEBGPU_LOAD_MODEL") {
     (async () => {
       const settings = await getSettings();
+      if (!settings.enabled) {
+        throw new Error("PageLens is turned off. Enable the master toggle first.");
+      }
       const modelId = message.modelId || settings.ai.webgpuModel;
       await ensureOffscreenDocument();
       const res = await chrome.runtime.sendMessage({
@@ -213,6 +216,9 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
 
 async function handleAiChat(messages, overrideAi = null) {
   const settings = await getSettings();
+  if (!overrideAi && !settings.enabled) {
+    throw new Error("PageLens is turned off. Enable the master toggle in the popup.");
+  }
   const ai = overrideAi || settings.ai;
 
   if (ai.mode === "webgpu") {

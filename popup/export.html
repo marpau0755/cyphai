@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>PageLens Export</title>
+  <style>
+    body {
+      font-family: Georgia, "Times New Roman", serif;
+      line-height: 1.65;
+      color: #111827;
+      max-width: 760px;
+      margin: 32px auto;
+      padding: 0 24px;
+      background: #ffffff;
+    }
+    .toolbar {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-bottom: 20px;
+      font-family: system-ui, sans-serif;
+    }
+    .toolbar button {
+      background: #0284c7;
+      color: #fff;
+      border: 0;
+      border-radius: 6px;
+      padding: 8px 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    h1 { font-size: 24px; margin: 0 0 8px; }
+    h2 { font-size: 18px; margin-top: 22px; }
+    h3 { font-size: 15px; margin-top: 16px; }
+    .meta {
+      font-family: system-ui, sans-serif;
+      font-size: 12px;
+      color: #4b5563;
+      border-bottom: 1px solid #d1d5db;
+      padding-bottom: 10px;
+      margin-bottom: 20px;
+    }
+    p { margin: 0 0 12px; }
+    ul { margin: 0 0 12px 22px; }
+    li { margin-bottom: 4px; }
+    @media print {
+      .toolbar { display: none; }
+      body { margin: 0; max-width: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <button id="print-btn" type="button">Print / Save as PDF</button>
+  </div>
+  <h1 id="doc-title">PageLens AI Output</h1>
+  <div class="meta">
+    <div><strong>Prompt:</strong> <span id="doc-prompt"></span></div>
+    <div id="doc-url-row"><strong>Source:</strong> <span id="doc-url"></span></div>
+    <div><strong>Generated:</strong> <span id="doc-date"></span></div>
+  </div>
+  <article id="doc-body"></article>
+
+  <script src="export.js"></script>
+</body>
+</html>
