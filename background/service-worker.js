@@ -1,5 +1,6 @@
 const DEFAULT_SETTINGS = {
   enabled: true,
+  theme: "auto", // "auto" | "light" | "dark"
   filters: {
     ads: true,
     mature: false,

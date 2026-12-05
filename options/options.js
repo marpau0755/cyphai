@@ -1,3 +1,4 @@
+const themeSelectEl = document.getElementById("theme-select");
 const aiModeEl = document.getElementById("ai-mode");
 const webgpuSection = document.getElementById("webgpu-section");
 const httpSection = document.getElementById("http-section");
@@ -68,6 +69,10 @@ aiModeEl.addEventListener("change", () => {
 
 async function load() {
   const { settings, threatList } = await chrome.storage.local.get(["settings", "threatList"]);
+  const theme = settings?.theme || "auto";
+  themeSelectEl.value = theme;
+  document.documentElement.dataset.theme = theme;
+
   const ai = settings?.ai || {};
   const mode = ai.mode || "webgpu";
 
@@ -116,9 +121,15 @@ function buildAiConfig() {
   };
 }
 
+themeSelectEl.addEventListener("change", () => {
+  document.documentElement.dataset.theme = themeSelectEl.value;
+});
+
 saveBtn.addEventListener("click", async () => {
   const { settings } = await chrome.storage.local.get("settings");
   const next = settings || {};
+
+  next.theme = themeSelectEl.value || "auto";
 
   next.blockedKeywords = blockedKeywordsEl.value
     .split("\n")

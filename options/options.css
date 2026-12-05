@@ -1,3 +1,63 @@
+:root,
+html[data-theme="light"] {
+  --bg: #ffffff;
+  --surface: #f8fafc;
+  --border: #e2e8f0;
+  --text: #0f172a;
+  --muted: #475569;
+  --label: #334155;
+  --input-bg: #ffffff;
+  --accent: #0284c7;
+  --accent-hover: #0369a1;
+  --status: #0284c7;
+  --sec-bg: #f1f5f9;
+  --sec-hover: #e2e8f0;
+  --sec-border: #cbd5e1;
+  --sec-text: #0f172a;
+  --code-bg: #e2e8f0;
+  --code-text: #0369a1;
+}
+
+html[data-theme="dark"] {
+  --bg: #0f172a;
+  --surface: #1e293b;
+  --border: #334155;
+  --text: #e2e8f0;
+  --muted: #94a3b8;
+  --label: #cbd5e1;
+  --input-bg: #0f172a;
+  --accent: #0284c7;
+  --accent-hover: #0369a1;
+  --status: #38bdf8;
+  --sec-bg: #334155;
+  --sec-hover: #475569;
+  --sec-border: #475569;
+  --sec-text: #e2e8f0;
+  --code-bg: #1e293b;
+  --code-text: #7dd3fc;
+}
+
+@media (prefers-color-scheme: dark) {
+  html[data-theme="auto"] {
+    --bg: #0f172a;
+    --surface: #1e293b;
+    --border: #334155;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --label: #cbd5e1;
+    --input-bg: #0f172a;
+    --accent: #0284c7;
+    --accent-hover: #0369a1;
+    --status: #38bdf8;
+    --sec-bg: #334155;
+    --sec-hover: #475569;
+    --sec-border: #475569;
+    --sec-text: #e2e8f0;
+    --code-bg: #1e293b;
+    --code-text: #7dd3fc;
+  }
+}
+
 * {
   box-sizing: border-box;
 }
@@ -5,8 +65,8 @@
 body {
   margin: 0;
   font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-  background: #0f172a;
-  color: #e2e8f0;
+  background: var(--bg);
+  color: var(--text);
   padding: 24px;
 }
 
@@ -30,13 +90,13 @@ h2 {
 
 .hint {
   margin: 0 0 12px;
-  color: #94a3b8;
+  color: var(--muted);
   font-size: 13px;
 }
 
 .card {
-  background: #1e293b;
-  border: 1px solid #334155;
+  background: var(--surface);
+  border: 1px solid var(--border);
   border-radius: 10px;
   padding: 16px;
   display: flex;
@@ -49,15 +109,15 @@ label {
   flex-direction: column;
   gap: 4px;
   font-size: 13px;
-  color: #cbd5e1;
+  color: var(--label);
 }
 
 input,
 select,
 textarea {
-  background: #0f172a;
-  color: #e2e8f0;
-  border: 1px solid #334155;
+  background: var(--input-bg);
+  color: var(--text);
+  border: 1px solid var(--border);
   border-radius: 6px;
   padding: 8px 10px;
   font-family: inherit;
@@ -76,28 +136,28 @@ textarea {
 }
 
 .tip-box {
-  background: #0f172a;
-  border: 1px solid #334155;
+  background: var(--input-bg);
+  border: 1px solid var(--border);
   border-left: 3px solid #38bdf8;
   border-radius: 6px;
   padding: 8px 10px;
   font-size: 12px;
-  color: #cbd5e1;
+  color: var(--label);
 }
 
 .tip-box code {
   display: inline-block;
   margin-top: 4px;
-  background: #1e293b;
+  background: var(--code-bg);
   padding: 2px 6px;
   border-radius: 4px;
-  color: #7dd3fc;
+  color: var(--code-text);
 }
 
 .secondary-btn {
-  background: #334155;
-  color: #e2e8f0;
-  border: 1px solid #475569;
+  background: var(--sec-bg);
+  color: var(--sec-text);
+  border: 1px solid var(--sec-border);
   border-radius: 6px;
   padding: 8px 14px;
   font-weight: 600;
@@ -105,7 +165,7 @@ textarea {
 }
 
 .secondary-btn:hover {
-  background: #475569;
+  background: var(--sec-hover);
 }
 
 .cta-grid {
@@ -119,13 +179,13 @@ textarea {
   flex-direction: row;
   align-items: center;
   gap: 8px;
-  background: #0f172a;
-  border: 1px solid #334155;
+  background: var(--input-bg);
+  border: 1px solid var(--border);
   border-radius: 6px;
   padding: 6px 10px;
   cursor: pointer;
   font-size: 13px;
-  color: #e2e8f0;
+  color: var(--text);
 }
 
 .actions {
@@ -135,7 +195,7 @@ textarea {
 }
 
 .primary-btn {
-  background: #0284c7;
+  background: var(--accent);
   color: #fff;
   border: none;
   border-radius: 6px;
@@ -145,10 +205,10 @@ textarea {
 }
 
 .primary-btn:hover {
-  background: #0369a1;
+  background: var(--accent-hover);
 }
 
 .status {
-  color: #38bdf8;
+  color: var(--status);
   font-size: 13px;
 }

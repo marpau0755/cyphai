@@ -6,15 +6,8 @@ const filterClutter = document.getElementById("filter-clutter");
 const scanScamBtn = document.getElementById("scan-scam-btn");
 const scamStatus = document.getElementById("scam-status");
 
-const openTabBtn = document.getElementById("open-tab");
+const openAboutBtn = document.getElementById("open-about");
 const openOptionsBtn = document.getElementById("open-options");
-
-const urlParams = new URLSearchParams(location.search);
-const pinnedTabId = urlParams.get("tabId") ? Number(urlParams.get("tabId")) : null;
-if (pinnedTabId) {
-  document.body.classList.add("full-tab");
-  openTabBtn?.classList.add("hidden");
-}
 
 const aiEngineLabel = document.getElementById("ai-engine-label");
 const webgpuControls = document.getElementById("webgpu-controls");
@@ -40,14 +33,32 @@ const exportPdfBtn = document.getElementById("export-pdf-btn");
 let lastExportData = { title: "PageLens AI Output", url: "", question: "", answer: "" };
 
 let settings = null;
+let isWebgpuLoaded = false;
+
+function syncChatAvailability() {
+  const isEnabled = masterToggle.checked;
+  const mode = settings?.ai?.mode || "webgpu";
+  const chatReady = isEnabled && (mode !== "webgpu" || isWebgpuLoaded);
+
+  const askCard = aiQuestion.closest("section.card");
+  if (askCard) {
+    askCard.classList.toggle("disabled-card", !chatReady);
+  }
+  aiAskBtn.disabled = !chatReady;
+  aiQuestion.disabled = !chatReady;
+  aiQuestion.placeholder =
+    !isEnabled
+      ? "Enable PageLens above to use AI..."
+      : mode === "webgpu" && !isWebgpuLoaded
+        ? "Load Local AI above first to enable chat..."
+        : "Summarize this page or ask a question...";
+}
 
 function syncMasterState() {
   const isEnabled = masterToggle.checked;
   document.querySelectorAll(".container > section.card").forEach((card) => {
     card.classList.toggle("disabled-card", !isEnabled);
   });
-  aiAskBtn.disabled = !isEnabled;
-  aiQuestion.disabled = !isEnabled;
   popupWebgpuModel.disabled = !isEnabled;
   if (!isEnabled) {
     loadWebgpuBtn.disabled = true;
@@ -55,6 +66,7 @@ function syncMasterState() {
   } else if (settings?.ai?.mode === "webgpu") {
     refreshWebgpuStatus();
   }
+  syncChatAvailability();
 }
 
 async function loadSettings() {
@@ -69,6 +81,7 @@ async function loadSettings() {
   };
 
   masterToggle.checked = Boolean(settings.enabled);
+  document.documentElement.dataset.theme = settings.theme || "auto";
   filterScam.checked = settings.filters?.scamShield !== false;
   filterAds.checked = Boolean(settings.filters?.ads);
   filterMature.checked = Boolean(settings.filters?.mature);
@@ -99,6 +112,7 @@ async function refreshWebgpuStatus() {
     const status = await chrome.runtime.sendMessage({ type: "WEBGPU_STATUS" });
     const selectedModel = popupWebgpuModel.value;
     if (status?.loaded) {
+      isWebgpuLoaded = true;
       unloadWebgpuBtn.classList.remove("hidden");
       unloadWebgpuBtn.disabled = false;
       if (status.modelId !== selectedModel) {
@@ -112,6 +126,7 @@ async function refreshWebgpuStatus() {
       }
       webgpuProgressWrap.classList.add("hidden");
     } else if (status?.loading) {
+      isWebgpuLoaded = false;
       unloadWebgpuBtn.classList.add("hidden");
       loadWebgpuBtn.textContent = "Downloading / Loading...";
       loadWebgpuBtn.disabled = true;
@@ -119,13 +134,17 @@ async function refreshWebgpuStatus() {
       webgpuProgressBar.style.width = `${Math.round((status.progress || 0) * 100)}%`;
       webgpuStatus.textContent = status.progressText || "Loading model...";
     } else {
+      isWebgpuLoaded = false;
       unloadWebgpuBtn.classList.add("hidden");
       loadWebgpuBtn.textContent = "Load Local AI (Free, Offline)";
       loadWebgpuBtn.disabled = false;
       webgpuStatus.textContent = "Not loaded yet (one-click browser download & cache).";
     }
   } catch {
+    isWebgpuLoaded = false;
     webgpuStatus.textContent = "WebGPU status unavailable.";
+  } finally {
+    syncChatAvailability();
   }
 }
 
@@ -136,8 +155,10 @@ chrome.runtime.onMessage.addListener((msg) => {
     webgpuProgressBar.style.width = `${pct}%`;
     webgpuStatus.textContent = msg.text || `Loading (${pct}%)...`;
     if (msg.progress >= 1) {
+      isWebgpuLoaded = true;
       loadWebgpuBtn.textContent = "Local AI Ready (Loaded)";
       loadWebgpuBtn.disabled = true;
+      syncChatAvailability();
     }
   }
 });
@@ -181,10 +202,8 @@ async function saveSettings() {
 
 aiFilterInput.addEventListener("change", saveSettings);
 
-openTabBtn?.addEventListener("click", async () => {
-  const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-  const targetUrl = chrome.runtime.getURL(`popup/popup.html?tabId=${tab?.id || ""}`);
-  chrome.tabs.create({ url: targetUrl });
+openAboutBtn.addEventListener("click", () => {
+  chrome.tabs.create({ url: chrome.runtime.getURL("popup/about.html") });
 });
 
 openOptionsBtn.addEventListener("click", () => {
@@ -211,16 +230,19 @@ loadWebgpuBtn.addEventListener("click", async () => {
   });
 
   if (res?.ok) {
+    isWebgpuLoaded = true;
     loadWebgpuBtn.textContent = "Local AI Ready (Loaded)";
     unloadWebgpuBtn.classList.remove("hidden");
     unloadWebgpuBtn.disabled = false;
     webgpuProgressBar.style.width = "100%";
     webgpuStatus.textContent = `Ready! ${res.modelId} is running locally.`;
   } else {
+    isWebgpuLoaded = false;
     loadWebgpuBtn.disabled = false;
     loadWebgpuBtn.textContent = "Retry Load Local AI";
     webgpuStatus.textContent = `Error: ${res?.error || "Failed to load WebGPU model."}`;
   }
+  syncChatAvailability();
 });
 
 unloadWebgpuBtn.addEventListener("click", async () => {
@@ -316,12 +338,8 @@ aiAskBtn.addEventListener("click", async () => {
   aiResponse.textContent = "Reading page & asking AI...";
 
   try {
-    let targetTabId = pinnedTabId;
-    if (!targetTabId) {
-      const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-      targetTabId = tab?.id;
-    }
-    const pageContextRes = await chrome.tabs.sendMessage(targetTabId, { type: "EXTRACT_PAGE_CONTEXT" });
+    const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+    const pageContextRes = await chrome.tabs.sendMessage(tab.id, { type: "EXTRACT_PAGE_CONTEXT" });
     const pageContext = `Title: ${pageContextRes?.title || ""}\nURL: ${pageContextRes?.url || ""}\n\n${pageContextRes?.text || ""}`;
 
     const reply = await chrome.runtime.sendMessage({
@@ -450,6 +468,12 @@ exportPdfBtn?.addEventListener("click", async () => {
     }
   });
   chrome.tabs.create({ url: chrome.runtime.getURL("popup/export.html") });
+});
+
+chrome.storage.onChanged.addListener((changes, area) => {
+  if (area === "local" && changes.settings?.newValue) {
+    document.documentElement.dataset.theme = changes.settings.newValue.theme || "auto";
+  }
 });
 
 loadSettings();
