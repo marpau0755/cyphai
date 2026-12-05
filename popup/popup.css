@@ -88,25 +88,7 @@ body {
 .header {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-}
-
-.brand {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.dot {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: #38bdf8;
-}
-
-h1 {
-  font-size: 15px;
-  margin: 0;
+  justify-content: flex-end;
 }
 
 h2 {
