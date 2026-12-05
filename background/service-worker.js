@@ -52,7 +52,10 @@ function mergeDefaults(existing = {}) {
 chrome.runtime.onInstalled.addListener(async () => {
   const existing = await chrome.storage.local.get("settings");
   await chrome.storage.local.set({ settings: mergeDefaults(existing.settings) });
+  chrome.sidePanel?.setPanelBehavior?.({ openPanelOnActionClick: true }).catch(() => {});
 });
+
+chrome.sidePanel?.setPanelBehavior?.({ openPanelOnActionClick: true }).catch(() => {});
 
 chrome.runtime.onStartup.addListener(async () => {
   const settings = await getSettings();
