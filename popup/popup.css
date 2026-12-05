@@ -234,6 +234,32 @@ textarea {
   margin-bottom: 4px;
 }
 
+.muted code {
+  background: var(--sec-bg);
+  color: var(--text);
+  padding: 1px 5px;
+  border-radius: 4px;
+  font-size: 11px;
+}
+
+.how-to {
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--text);
+}
+
+.how-to summary {
+  cursor: pointer;
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.how-to ol {
+  margin: 8px 0;
+  padding-left: 18px;
+  line-height: 1.5;
+}
+
 .status-line {
   margin-top: 6px;
   font-size: 11px;

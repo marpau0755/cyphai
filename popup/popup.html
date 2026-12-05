@@ -82,6 +82,22 @@
     <section class="card">
       <h2>Context Folder (AGENTS.md &amp; rules/)</h2>
       <div id="workspace-status" class="muted">No folder mounted (optional for power users).</div>
+      <div id="workspace-suggest" class="muted">
+        Suggested folder: <code id="suggest-path">C:\Workspace\PageLens</code>
+        <details class="how-to">
+          <summary>How do I create it?</summary>
+          <ol>
+            <li>Click <strong>Mount Folder</strong>.</li>
+            <li id="suggest-step-nav">In the window that opens, go to <code>C:\</code>, click <strong>New folder</strong>, and name it <code>Workspace</code>.</li>
+            <li id="suggest-step-sub">Open <code>Workspace</code>, click <strong>New folder</strong> again, and name it <code>PageLens</code>.</li>
+            <li>Select <code>PageLens</code> and click <strong>Select Folder</strong>, then allow access.</li>
+            <li>Back here, click <strong>Create Starter Files</strong>.</li>
+          </ol>
+          <div class="muted">Or copy a command and paste it into a terminal first:</div>
+          <button id="copy-mkdir-btn" type="button" class="secondary-btn">Copy folder command</button>
+          <div id="copy-mkdir-status" class="status-line hidden"></div>
+        </details>
+      </div>
       <div class="export-row">
         <button id="mount-folder-btn" type="button" class="secondary-btn">Mount Folder</button>
         <button id="reload-workspace-btn" type="button" class="secondary-btn hidden">Reload Rules</button>

@@ -142,7 +142,11 @@
     if (!window.showDirectoryPicker) {
       throw new Error("File System Access API is not supported in this browser.");
     }
-    const handle = await window.showDirectoryPicker({ mode: "readwrite" });
+    const handle = await window.showDirectoryPicker({
+      id: "pagelens-context", // browser remembers the last folder you picked for this id
+      mode: "readwrite",
+      startIn: "documents"
+    });
     await saveHandle(handle);
     return await readMountedContext({ requestPermission: true });
   }

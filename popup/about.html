@@ -70,27 +70,121 @@
       border-radius: 4px;
       font-size: 12px;
     }
-    .toc {
+    html {
+      scroll-behavior: smooth;
+    }
+    main.about-layout {
+      max-width: 1000px;
+      display: grid;
+      grid-template-columns: 190px minmax(0, 1fr);
+      gap: 28px;
+      align-items: start;
+    }
+    .content {
       display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
+      flex-direction: column;
+      gap: 16px;
+      min-width: 0;
+    }
+    .toc {
+      position: sticky;
+      top: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      max-height: calc(100vh - 48px);
+      overflow-y: auto;
+      padding-right: 8px;
+      border-right: 1px solid var(--border);
+    }
+    .toc-title {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin: 0 0 8px 10px;
     }
     .toc a {
-      color: var(--accent);
-      font-size: 12px;
-      font-weight: 600;
+      color: var(--label);
+      font-size: 13px;
+      font-weight: 500;
       text-decoration: none;
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 3px 10px;
+      border-left: 3px solid transparent;
+      border-radius: 0 6px 6px 0;
+      padding: 6px 10px;
     }
     .toc a:hover {
-      border-color: var(--accent);
+      background: var(--sec-bg);
+      color: var(--text);
+    }
+    .toc a.active {
+      border-left-color: var(--accent);
+      background: var(--sec-bg);
+      color: var(--accent);
+      font-weight: 700;
+    }
+    .toc .toc-group {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin: 14px 0 4px 10px;
+    }
+    .guide-card,
+    #what,
+    #why {
+      scroll-margin-top: 24px;
+    }
+    @media (max-width: 760px) {
+      main.about-layout {
+        grid-template-columns: 1fr;
+      }
+      .toc {
+        position: static;
+        flex-direction: row;
+        flex-wrap: wrap;
+        max-height: none;
+        border-right: 0;
+        padding-right: 0;
+        gap: 6px;
+      }
+      .toc-title,
+      .toc .toc-group {
+        display: none;
+      }
+      .toc a {
+        border: 1px solid var(--border);
+        border-radius: 999px;
+        padding: 3px 10px;
+        font-size: 12px;
+      }
     }
   </style>
 </head>
 <body>
-  <main class="container">
+  <main class="container about-layout">
+    <nav class="toc" aria-label="About sections">
+      <div class="toc-title">Contents</div>
+      <a href="#what">What it is</a>
+      <a href="#why">Why local</a>
+      <div class="toc-group">Guide</div>
+      <a href="#engine">AI Engine</a>
+      <a href="#ask">Ask AI</a>
+      <a href="#export">Exports</a>
+      <div class="toc-group">Power Users</div>
+      <a href="#folder">Context Folder</a>
+      <a href="#agents">AGENTS.md</a>
+      <a href="#rules">Rules</a>
+      <a href="#memory">Memory</a>
+      <a href="#github">GitHub</a>
+      <div class="toc-group">More</div>
+      <a href="#settings">Settings</a>
+      <a href="#tips">Tips</a>
+    </nav>
+
+    <div class="content">
     <div class="hero">
       <img src="../icons/icon128.png" alt="PageLens Logo" />
       <div>
@@ -105,21 +199,6 @@
       <span class="pill">No Token Costs</span>
       <span class="pill">Works Offline</span>
     </div>
-
-    <nav class="toc">
-      <a href="#what">What it is</a>
-      <a href="#why">Why local</a>
-      <a href="#engine">AI Engine</a>
-      <a href="#ask">Ask AI</a>
-      <a href="#export">Exports</a>
-      <a href="#folder">Context Folder</a>
-      <a href="#agents">AGENTS.md</a>
-      <a href="#rules">Rules</a>
-      <a href="#memory">Memory</a>
-      <a href="#github">GitHub</a>
-      <a href="#settings">Settings</a>
-      <a href="#tips">Tips</a>
-    </nav>
 
     <section class="card" id="what">
       <h2>What Is PageLens?</h2>
@@ -172,6 +251,13 @@
     <section class="card guide-card" id="folder">
       <h2>4. Context Folder (Optional, For Power Users)</h2>
       <p>Click <strong>Mount Folder</strong> and choose any folder on your computer. PageLens can then read instructions from files you control—nothing is uploaded anywhere, and you can unmount at any time.</p>
+      <p><strong>Suggested location:</strong> a dedicated <code>Workspace/PageLens</code> folder. A dedicated folder keeps your agents, rules, and memory in one predictable place that's easy to back up or push to GitHub. Browsers won't let you mount protected locations like the root of a drive or system folders (<code>Windows</code>, <code>Program Files</code>, <code>/usr</code>, <code>/etc</code>), so use a normal folder like this one.</p>
+      <p><strong>How to create it:</strong> click <strong>Mount Folder</strong> and use the <em>New folder</em> button in the window that opens to make <code>Workspace</code>, then <code>PageLens</code> inside it. Select <code>PageLens</code> and confirm. Prefer a terminal? The Context Folder card has a <strong>Copy folder command</strong> button tailored to your system:</p>
+      <ul class="guide-list">
+        <li><strong>Windows:</strong> <code>C:\Workspace\PageLens</code>, created from PowerShell with <code>New-Item -ItemType Directory -Force -Path "C:\Workspace\PageLens"</code></li>
+        <li><strong>macOS:</strong> <code>~/Workspace/PageLens</code>, created from Terminal with <code>mkdir -p ~/Workspace/PageLens</code></li>
+        <li><strong>Linux / ChromeOS:</strong> <code>~/Workspace/PageLens</code>, created from a terminal with <code>mkdir -p ~/Workspace/PageLens</code></li>
+      </ul>
       <p>New to this? Mount an empty folder and click <strong>Create Starter Files</strong>. PageLens writes a ready-to-use set of files (it never overwrites existing ones):</p>
 <pre>your-folder/
   AGENTS.md          ← your AI helpers (roles)
@@ -236,6 +322,7 @@ something is not listed, say "Not listed."</pre>
 
     <div class="actions">
       <button id="open-settings-btn" class="primary-btn" type="button">Open Settings</button>
+    </div>
     </div>
   </main>
 

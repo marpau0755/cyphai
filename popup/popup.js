@@ -34,6 +34,61 @@ const pushGithubBtn = document.getElementById("push-github-btn");
 const exportStatus = document.getElementById("export-status");
 
 const workspaceStatus = document.getElementById("workspace-status");
+const workspaceSuggest = document.getElementById("workspace-suggest");
+const copyMkdirBtn = document.getElementById("copy-mkdir-btn");
+const copyMkdirStatus = document.getElementById("copy-mkdir-status");
+
+const platformHint = (navigator.userAgentData?.platform || navigator.platform || navigator.userAgent || "");
+const isWindows = /Win/i.test(platformHint) || /Windows/i.test(navigator.userAgent);
+const isMac = !isWindows && (/Mac/i.test(platformHint) || /Macintosh/i.test(navigator.userAgent));
+const osName = isWindows ? "windows" : isMac ? "mac" : "linux";
+
+const FOLDER_GUIDE = {
+  windows: {
+    path: "C:\\Workspace\\PageLens",
+    command: 'New-Item -ItemType Directory -Force -Path "C:\\Workspace\\PageLens"',
+    terminal: "PowerShell (Start menu → type \"PowerShell\")",
+    navStep: "In the window that opens, go to <code>C:\\</code>, click <strong>New folder</strong>, and name it <code>Workspace</code>.",
+    subStep: "Open <code>Workspace</code>, click <strong>New folder</strong> again, and name it <code>PageLens</code>."
+  },
+  mac: {
+    path: "~/Workspace/PageLens",
+    command: "mkdir -p ~/Workspace/PageLens",
+    terminal: "Terminal (Applications → Utilities → Terminal)",
+    navStep: "In the window that opens, pick your home folder (your username in the sidebar), click <strong>New Folder</strong>, and name it <code>Workspace</code>.",
+    subStep: "Open <code>Workspace</code>, click <strong>New Folder</strong> again, and name it <code>PageLens</code>."
+  },
+  linux: {
+    path: "~/Workspace/PageLens",
+    command: "mkdir -p ~/Workspace/PageLens",
+    terminal: "a terminal (Ctrl+Alt+T on most distros)",
+    navStep: "In the window that opens, go to your <strong>Home</strong> folder, click the <strong>New Folder</strong> button (or <code>Ctrl+Shift+N</code>), and name it <code>Workspace</code>.",
+    subStep: "Open <code>Workspace</code>, create another folder named <code>PageLens</code>."
+  }
+};
+
+const folderGuide = FOLDER_GUIDE[osName];
+const suggestedPath = folderGuide.path;
+const mkdirCommand = folderGuide.command;
+
+(function initSuggestedFolder() {
+  const pathEl = document.getElementById("suggest-path");
+  if (pathEl) pathEl.textContent = suggestedPath;
+  const navStep = document.getElementById("suggest-step-nav");
+  const subStep = document.getElementById("suggest-step-sub");
+  if (navStep) navStep.innerHTML = folderGuide.navStep;
+  if (subStep) subStep.innerHTML = folderGuide.subStep;
+})();
+
+copyMkdirBtn?.addEventListener("click", async () => {
+  copyMkdirStatus.classList.remove("hidden");
+  try {
+    await navigator.clipboard.writeText(mkdirCommand);
+    copyMkdirStatus.textContent = `Copied! Open ${folderGuide.terminal}, paste it, press Enter, then click Mount Folder.`;
+  } catch {
+    copyMkdirStatus.textContent = `Copy failed. Run this yourself: ${mkdirCommand}`;
+  }
+});
 const mountFolderBtn = document.getElementById("mount-folder-btn");
 const reloadWorkspaceBtn = document.getElementById("reload-workspace-btn");
 const createTemplatesBtn = document.getElementById("create-templates-btn");
@@ -132,6 +187,7 @@ async function refreshWorkspace({ requestPermission = false } = {}) {
     mountedContext = await window.PageLensWorkspace.readMountedContext({ requestPermission });
     if (!mountedContext?.mounted) {
       workspaceStatus.textContent = "No folder mounted (optional for power users).";
+      workspaceSuggest?.classList.remove("hidden");
       mountFolderBtn.textContent = "Mount Folder";
       reloadWorkspaceBtn.classList.add("hidden");
       createTemplatesBtn.classList.add("hidden");
@@ -142,6 +198,7 @@ async function refreshWorkspace({ requestPermission = false } = {}) {
     }
 
     mountFolderBtn.textContent = "Change Folder";
+    workspaceSuggest?.classList.add("hidden");
     reloadWorkspaceBtn.classList.remove("hidden");
     unmountFolderBtn.classList.remove("hidden");
 
