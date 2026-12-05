@@ -12,6 +12,11 @@ const testBtn = document.getElementById("test-btn");
 const unloadBtn = document.getElementById("unload-btn");
 const testStatusEl = document.getElementById("test-status");
 
+const ghRepoEl = document.getElementById("gh-repo");
+const ghBranchEl = document.getElementById("gh-branch");
+const ghFolderEl = document.getElementById("gh-folder");
+const ghTokenEl = document.getElementById("gh-token");
+
 const aiFilterRuleEl = document.getElementById("ai-filter-rule");
 const threatSourceEl = document.getElementById("threat-source");
 const updateThreatBtn = document.getElementById("update-threat-btn");
@@ -91,6 +96,12 @@ async function load() {
   aiFilterRuleEl.value = settings?.aiFilterRule || "";
   blockedKeywordsEl.value = (settings?.blockedKeywords || []).join("\n");
 
+  const gh = settings?.github || {};
+  ghRepoEl.value = gh.repo || "";
+  ghBranchEl.value = gh.branch || "main";
+  ghFolderEl.value = gh.folder || "reports";
+  ghTokenEl.value = gh.token || "";
+
   const activeCtas = new Set(
     (settings?.adCtaKeywords || ALL_CTA_LABELS).map((k) => String(k).trim().toLowerCase())
   );
@@ -140,6 +151,12 @@ saveBtn.addEventListener("click", async () => {
 
   next.aiFilterRule = aiFilterRuleEl.value.trim();
   next.ai = buildAiConfig();
+  next.github = {
+    repo: ghRepoEl.value.trim(),
+    branch: ghBranchEl.value.trim() || "main",
+    folder: ghFolderEl.value.trim() || "reports",
+    token: ghTokenEl.value.trim()
+  };
 
   await chrome.storage.local.set({ settings: next });
   statusEl.textContent = "Saved!";

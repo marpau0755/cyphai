@@ -79,6 +79,27 @@
       </div>
     </section>
 
+    <section class="card">
+      <h2>GitHub Cloud Backup / Deploy (Optional)</h2>
+      <p class="hint">Push AI reports, summaries, or notes straight to a GitHub repository as Markdown files for free cloud backup.</p>
+      <label>
+        Repository (owner/repo)
+        <input type="text" id="gh-repo" placeholder="username/my-reports" />
+      </label>
+      <label>
+        Branch
+        <input type="text" id="gh-branch" placeholder="main" />
+      </label>
+      <label>
+        Folder Path
+        <input type="text" id="gh-folder" placeholder="reports" />
+      </label>
+      <label>
+        Personal Access Token (Contents: Read &amp; Write)
+        <input type="password" id="gh-token" placeholder="github_pat_..." />
+      </label>
+    </section>
+
     <!-- DOM cleanup & Threat List settings hidden for now (code preserved in options.js & content.js) -->
     <section class="card hidden">
       <h2>Default AI Feed Filter Rule</h2>

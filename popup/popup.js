@@ -29,8 +29,20 @@ const aiResponse = document.getElementById("ai-response");
 const aiExportActions = document.getElementById("ai-export-actions");
 const exportWordBtn = document.getElementById("export-word-btn");
 const exportPdfBtn = document.getElementById("export-pdf-btn");
+const saveMemoryBtn = document.getElementById("save-memory-btn");
+const pushGithubBtn = document.getElementById("push-github-btn");
+const exportStatus = document.getElementById("export-status");
+
+const workspaceStatus = document.getElementById("workspace-status");
+const mountFolderBtn = document.getElementById("mount-folder-btn");
+const reloadWorkspaceBtn = document.getElementById("reload-workspace-btn");
+const createTemplatesBtn = document.getElementById("create-templates-btn");
+const unmountFolderBtn = document.getElementById("unmount-folder-btn");
+const agentRoleWrap = document.getElementById("agent-role-wrap");
+const agentRoleSelect = document.getElementById("agent-role-select");
 
 let lastExportData = { title: "PageLens AI Output", url: "", question: "", answer: "" };
+let mountedContext = null;
 
 let settings = null;
 let isWebgpuLoaded = false;
@@ -104,7 +116,74 @@ async function loadSettings() {
   if (mode === "webgpu") {
     refreshWebgpuStatus();
   }
+  syncGithubButton();
+  await refreshWorkspace({ requestPermission: false });
   syncMasterState();
+}
+
+function syncGithubButton() {
+  const configured = Boolean(settings?.github?.repo && settings?.github?.token);
+  pushGithubBtn?.classList.toggle("hidden", !configured);
+}
+
+async function refreshWorkspace({ requestPermission = false } = {}) {
+  if (!window.PageLensWorkspace) return;
+  try {
+    mountedContext = await window.PageLensWorkspace.readMountedContext({ requestPermission });
+    if (!mountedContext?.mounted) {
+      workspaceStatus.textContent = "No folder mounted (optional for power users).";
+      mountFolderBtn.textContent = "Mount Folder";
+      reloadWorkspaceBtn.classList.add("hidden");
+      createTemplatesBtn.classList.add("hidden");
+      unmountFolderBtn.classList.add("hidden");
+      agentRoleWrap.classList.add("hidden");
+      saveMemoryBtn.classList.add("hidden");
+      return;
+    }
+
+    mountFolderBtn.textContent = "Change Folder";
+    reloadWorkspaceBtn.classList.remove("hidden");
+    unmountFolderBtn.classList.remove("hidden");
+
+    if (mountedContext.needsPermission) {
+      workspaceStatus.textContent = `Mounted: ${mountedContext.folderName} (click Reload Rules to grant access).`;
+      reloadWorkspaceBtn.textContent = "Grant Access";
+      createTemplatesBtn.classList.add("hidden");
+      agentRoleWrap.classList.add("hidden");
+      saveMemoryBtn.classList.add("hidden");
+      return;
+    }
+
+    reloadWorkspaceBtn.textContent = "Reload Rules";
+    createTemplatesBtn.classList.toggle("hidden", Boolean(mountedContext.hasAgentsMd && mountedContext.rules?.length));
+    saveMemoryBtn.classList.remove("hidden");
+    const parts = [];
+    if (mountedContext.hasAgentsMd) parts.push("AGENTS.md");
+    if (mountedContext.rules?.length) parts.push(`${mountedContext.rules.length} rule(s)`);
+    if (mountedContext.memory) parts.push("memory.md");
+    workspaceStatus.textContent = `Mounted: ${mountedContext.folderName} (${parts.join(", ") || "no .md files found"})`;
+
+    agentRoleSelect.innerHTML = '<option value="">Default Assistant</option>';
+    if (mountedContext.roles?.length) {
+      mountedContext.roles.forEach((role) => {
+        const opt = document.createElement("option");
+        opt.value = role.name;
+        opt.textContent = role.subtitle ? `${role.name} — ${role.subtitle}` : role.name;
+        agentRoleSelect.appendChild(opt);
+      });
+      if (mountedContext.roles.length >= 2) {
+        const teamOpt = document.createElement("option");
+        teamOpt.value = "__TEAM__";
+        teamOpt.textContent = `Run Team Pipeline (${mountedContext.roles.length} agents)`;
+        agentRoleSelect.appendChild(teamOpt);
+      }
+      agentRoleWrap.classList.remove("hidden");
+    } else {
+      agentRoleWrap.classList.add("hidden");
+    }
+  } catch (err) {
+    workspaceStatus.textContent = `Workspace error: ${err.message}`;
+  }
 }
 
 async function refreshWebgpuStatus() {
@@ -328,6 +407,66 @@ aiFilterBtn.addEventListener("click", async () => {
   await applyAiFilterRule(combined);
 });
 
+mountFolderBtn?.addEventListener("click", async () => {
+  try {
+    await window.PageLensWorkspace.mountContextFolder();
+    await refreshWorkspace({ requestPermission: true });
+  } catch (err) {
+    if (err.name !== "AbortError") {
+      workspaceStatus.textContent = `Mount error: ${err.message}`;
+    }
+  }
+});
+
+reloadWorkspaceBtn?.addEventListener("click", () => {
+  refreshWorkspace({ requestPermission: true });
+});
+
+createTemplatesBtn?.addEventListener("click", async () => {
+  createTemplatesBtn.disabled = true;
+  try {
+    const res = await window.PageLensWorkspace.createStarterTemplates();
+    await refreshWorkspace({ requestPermission: false });
+    if (res.createdCount === 0) {
+      workspaceStatus.textContent += " (Starter files already exist.)";
+    }
+  } catch (err) {
+    workspaceStatus.textContent = `Template error: ${err.message}`;
+  } finally {
+    createTemplatesBtn.disabled = false;
+  }
+});
+
+unmountFolderBtn?.addEventListener("click", async () => {
+  await window.PageLensWorkspace.clearHandle();
+  await refreshWorkspace();
+});
+
+function buildSystemPrompt(roleOverride = null) {
+  const sections = ["You are a helpful, concise assistant answering questions about the current web page."];
+  if (!mountedContext?.mounted || mountedContext.needsPermission) {
+    return sections[0];
+  }
+  if (mountedContext.globalInstructions) {
+    sections.push(`## Workspace Instructions (AGENTS.md)\n${mountedContext.globalInstructions}`);
+  }
+  if (mountedContext.rules?.length) {
+    const rulesText = mountedContext.rules.map((r) => `### Rule: ${r.name}\n${r.content}`).join("\n\n");
+    sections.push(`## Active Rules\n${rulesText}`);
+  }
+  if (mountedContext.memory) {
+    sections.push(`## Saved Context (memory.md)\n${mountedContext.memory.slice(-3000)}`);
+  }
+  const roleName = roleOverride || agentRoleSelect.value;
+  if (roleName && roleName !== "__TEAM__") {
+    const role = mountedContext.roles?.find((r) => r.name === roleName);
+    if (role) {
+      sections.push(`## Active Agent Role: ${role.name}\n${role.instructions}`);
+    }
+  }
+  return sections.join("\n\n");
+}
+
 aiAskBtn.addEventListener("click", async () => {
   const question = aiQuestion.value.trim();
   if (!question) return;
@@ -342,24 +481,44 @@ aiAskBtn.addEventListener("click", async () => {
     const pageContextRes = await chrome.tabs.sendMessage(tab.id, { type: "EXTRACT_PAGE_CONTEXT" });
     const pageContext = `Title: ${pageContextRes?.title || ""}\nURL: ${pageContextRes?.url || ""}\n\n${pageContextRes?.text || ""}`;
 
-    const reply = await chrome.runtime.sendMessage({
-      type: "ASK_AI",
-      question,
-      pageContext
-    });
-
-    if (reply?.ok) {
-      aiResponse.textContent = reply.answer;
-      lastExportData = {
-        title: pageContextRes?.title || "PageLens AI Output",
-        url: pageContextRes?.url || "",
-        question,
-        answer: reply.answer
-      };
-      aiExportActions.classList.remove("hidden");
+    let finalAnswer = "";
+    if (agentRoleSelect.value === "__TEAM__" && mountedContext?.roles?.length >= 2) {
+      let handoff = "";
+      for (let i = 0; i < mountedContext.roles.length; i += 1) {
+        const role = mountedContext.roles[i];
+        aiResponse.textContent = `Running ${role.name} (${i + 1}/${mountedContext.roles.length})...`;
+        const stepQuestion = handoff
+          ? `${question}\n\nPrevious agent output:\n${handoff}`
+          : question;
+        const reply = await chrome.runtime.sendMessage({
+          type: "ASK_AI",
+          question: stepQuestion,
+          pageContext,
+          systemPrompt: buildSystemPrompt(role.name)
+        });
+        if (!reply?.ok) throw new Error(reply?.error || `Agent ${role.name} failed.`);
+        handoff = reply.answer;
+      }
+      finalAnswer = handoff;
     } else {
-      aiResponse.textContent = `Error: ${reply?.error || "Unknown error"}`;
+      const reply = await chrome.runtime.sendMessage({
+        type: "ASK_AI",
+        question,
+        pageContext,
+        systemPrompt: buildSystemPrompt()
+      });
+      if (!reply?.ok) throw new Error(reply?.error || "Unknown error");
+      finalAnswer = reply.answer;
     }
+
+    aiResponse.textContent = finalAnswer;
+    lastExportData = {
+      title: pageContextRes?.title || "PageLens AI Output",
+      url: pageContextRes?.url || "",
+      question,
+      answer: finalAnswer
+    };
+    aiExportActions.classList.remove("hidden");
   } catch (err) {
     aiResponse.textContent = `Error: ${err.message}`;
   } finally {
@@ -470,9 +629,51 @@ exportPdfBtn?.addEventListener("click", async () => {
   chrome.tabs.create({ url: chrome.runtime.getURL("popup/export.html") });
 });
 
+saveMemoryBtn?.addEventListener("click", async () => {
+  if (!lastExportData?.answer) return;
+  saveMemoryBtn.disabled = true;
+  try {
+    const entry = `## ${lastExportData.title} (${new Date().toLocaleString()})\n**Prompt:** ${lastExportData.question}\n\n${lastExportData.answer}`;
+    await window.PageLensWorkspace.appendToMemory(entry);
+    saveMemoryBtn.textContent = "Saved!";
+    await refreshWorkspace({ requestPermission: false });
+    setTimeout(() => {
+      saveMemoryBtn.textContent = "Save to memory.md";
+    }, 2000);
+  } catch (err) {
+    workspaceStatus.textContent = `Save error: ${err.message}`;
+  } finally {
+    saveMemoryBtn.disabled = false;
+  }
+});
+
+pushGithubBtn?.addEventListener("click", async () => {
+  if (!lastExportData?.answer) return;
+  pushGithubBtn.disabled = true;
+  exportStatus.classList.remove("hidden");
+  exportStatus.textContent = "Pushing report to GitHub...";
+  try {
+    const res = await chrome.runtime.sendMessage({
+      type: "PUSH_TO_GITHUB",
+      report: lastExportData
+    });
+    if (res?.ok) {
+      exportStatus.innerHTML = `Backed up to <a href="${escapeHtml(res.htmlUrl)}" target="_blank" rel="noopener noreferrer" style="color:inherit;">${escapeHtml(res.path)}</a>`;
+    } else {
+      exportStatus.textContent = `Error: ${res?.error || "GitHub push failed."}`;
+    }
+  } catch (err) {
+    exportStatus.textContent = `Error: ${err.message}`;
+  } finally {
+    pushGithubBtn.disabled = false;
+  }
+});
+
 chrome.storage.onChanged.addListener((changes, area) => {
   if (area === "local" && changes.settings?.newValue) {
-    document.documentElement.dataset.theme = changes.settings.newValue.theme || "auto";
+    settings = changes.settings.newValue;
+    document.documentElement.dataset.theme = settings.theme || "auto";
+    syncGithubButton();
   }
 });
 

@@ -80,6 +80,22 @@
     </section>
 
     <section class="card">
+      <h2>Context Folder (AGENTS.md &amp; rules/)</h2>
+      <div id="workspace-status" class="muted">No folder mounted (optional for power users).</div>
+      <div class="export-row">
+        <button id="mount-folder-btn" type="button" class="secondary-btn">Mount Folder</button>
+        <button id="reload-workspace-btn" type="button" class="secondary-btn hidden">Reload Rules</button>
+        <button id="create-templates-btn" type="button" class="secondary-btn hidden">Create Starter Files</button>
+        <button id="unmount-folder-btn" type="button" class="secondary-btn hidden">Unmount</button>
+      </div>
+      <div id="agent-role-wrap" class="hidden" style="margin-top:8px;">
+        <select id="agent-role-select">
+          <option value="">Default Assistant</option>
+        </select>
+      </div>
+    </section>
+
+    <section class="card">
       <h2>Ask AI About This Page</h2>
       <textarea id="ai-question" rows="2" placeholder="Summarize this page or ask a question..."></textarea>
       <button id="ai-ask" class="primary-btn">Ask Page AI</button>
@@ -87,10 +103,14 @@
       <div id="ai-export-actions" class="export-row hidden">
         <button id="export-word-btn" type="button" class="secondary-btn">Export Word (.doc)</button>
         <button id="export-pdf-btn" type="button" class="secondary-btn">Export PDF</button>
+        <button id="save-memory-btn" type="button" class="secondary-btn hidden">Save to memory.md</button>
+        <button id="push-github-btn" type="button" class="secondary-btn hidden">Push to GitHub</button>
       </div>
+      <div id="export-status" class="status-line hidden"></div>
     </section>
   </div>
 
+  <script src="workspace.js"></script>
   <script src="popup.js"></script>
 </body>
 </html>

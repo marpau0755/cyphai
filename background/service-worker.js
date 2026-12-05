@@ -32,6 +32,12 @@ const DEFAULT_SETTINGS = {
     endpoint: "http://localhost:11434/v1/chat/completions",
     model: "llama3.2:3b",
     apiKey: ""
+  },
+  github: {
+    repo: "",
+    branch: "main",
+    folder: "reports",
+    token: ""
   }
 };
 
@@ -46,6 +52,10 @@ function mergeDefaults(existing = {}) {
     ai: {
       ...DEFAULT_SETTINGS.ai,
       ...(existing.ai || {})
+    },
+    github: {
+      ...DEFAULT_SETTINGS.github,
+      ...(existing.github || {})
     }
   };
 }
@@ -167,10 +177,13 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
   }
 
   if (message.type === "ASK_AI") {
+    const systemContent =
+      message.systemPrompt ||
+      "You are a helpful, concise assistant answering questions about the current web page.";
     handleAiChat([
       {
         role: "system",
-        content: "You are a helpful, concise assistant answering questions about the current web page."
+        content: systemContent
       },
       {
         role: "user",
@@ -212,6 +225,13 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
 
   if (message.type === "UPDATE_THREAT_LIST") {
     updateThreatList(message.sourceKey)
+      .then((result) => sendResponse({ ok: true, ...result }))
+      .catch((err) => sendResponse({ ok: false, error: err.message }));
+    return true;
+  }
+
+  if (message.type === "PUSH_TO_GITHUB") {
+    pushReportToGithub(message.report)
       .then((result) => sendResponse({ ok: true, ...result }))
       .catch((err) => sendResponse({ ok: false, error: err.message }));
     return true;
@@ -515,4 +535,77 @@ async function updateThreatList(sourceKey = "phishing_army") {
 
   await chrome.storage.local.set({ threatList: payload });
   return { count: payload.domains.length, sourceName: feed.name, updatedAt: payload.updatedAt };
+}
+
+async function pushReportToGithub(report) {
+  const settings = await getSettings();
+  const gh = settings.github || {};
+  const repo = (gh.repo || "").trim().replace(/^https?:\/\/github\.com\//i, "").replace(/\.git$/i, "");
+  const branch = (gh.branch || "main").trim();
+  const folder = (gh.folder || "reports").trim().replace(/^\/+|\/+$/g, "");
+  const token = (gh.token || "").trim();
+
+  if (!repo || !repo.includes("/")) {
+    throw new Error("Configure your GitHub repository (owner/repo) in PageLens Settings.");
+  }
+  if (!token) {
+    throw new Error("Configure your GitHub Personal Access Token in PageLens Settings.");
+  }
+
+  const datePrefix = new Date().toISOString().slice(0, 10);
+  const slug = (report?.title || "pagelens-report")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 48) || "report";
+  const timeSuffix = new Date().toISOString().slice(11, 19).replace(/:/g, "");
+  const filename = `${datePrefix}-${slug}-${timeSuffix}.md`;
+  const path = folder ? `${folder}/${filename}` : filename;
+
+  const mdContent = [
+    `# ${report?.title || "PageLens Report"}`,
+    "",
+    `- **Prompt:** ${report?.question || ""}`,
+    report?.url ? `- **Source:** ${report.url}` : null,
+    `- **Generated:** ${new Date().toISOString()}`,
+    "",
+    "---",
+    "",
+    report?.answer || ""
+  ]
+    .filter((line) => line !== null)
+    .join("\n");
+
+  const bytes = new TextEncoder().encode(mdContent);
+  let binary = "";
+  for (let i = 0; i < bytes.length; i += 1) {
+    binary += String.fromCharCode(bytes[i]);
+  }
+  const encodedContent = btoa(binary);
+
+  const apiUrl = `https://api.github.com/repos/${repo}/contents/${path}`;
+  const res = await fetch(apiUrl, {
+    method: "PUT",
+    headers: {
+      Authorization: `Bearer ${token}`,
+      Accept: "application/vnd.github+json",
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({
+      message: `Add PageLens report: ${filename}`,
+      content: encodedContent,
+      branch
+    })
+  });
+
+  if (!res.ok) {
+    const errText = await res.text();
+    throw new Error(`GitHub push failed (${res.status}): ${errText.slice(0, 180)}`);
+  }
+
+  const data = await res.json();
+  return {
+    path,
+    htmlUrl: data?.content?.html_url || `https://github.com/${repo}/blob/${branch}/${path}`
+  };
 }
