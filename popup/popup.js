@@ -95,6 +95,38 @@ const createTemplatesBtn = document.getElementById("create-templates-btn");
 const unmountFolderBtn = document.getElementById("unmount-folder-btn");
 const agentRoleWrap = document.getElementById("agent-role-wrap");
 const agentRoleSelect = document.getElementById("agent-role-select");
+const agentRoleDesc = document.getElementById("agent-role-desc");
+
+const DEFAULT_ROLE_DESC =
+  "A general-purpose helper. It still follows every file in your rules/ folder, but has no special job.";
+
+function describeRole(role) {
+  const text = (role?.instructions || "").replace(/\s+/g, " ").trim();
+  const preview = text.length > 220 ? `${text.slice(0, 217)}...` : text;
+  return preview
+    ? `${role.name}: ${preview}`
+    : `${role.name}: no instructions written yet. Add them under this heading in AGENTS.md.`;
+}
+
+function describeTeam() {
+  const names = (mountedContext?.roles || []).map((r) => r.name).join(" → ");
+  return `Runs every agent in order, passing each one's answer to the next: ${names}. Takes longer, since the AI runs once per agent.`;
+}
+
+function updateRoleDescription() {
+  if (!agentRoleDesc) return;
+  const value = agentRoleSelect.value;
+  if (!value) {
+    agentRoleDesc.textContent = DEFAULT_ROLE_DESC;
+  } else if (value === "__TEAM__") {
+    agentRoleDesc.textContent = describeTeam();
+  } else {
+    const role = mountedContext?.roles?.find((r) => r.name === value);
+    agentRoleDesc.textContent = role ? describeRole(role) : "";
+  }
+}
+
+agentRoleSelect?.addEventListener("change", updateRoleDescription);
 
 let lastExportData = { title: "PageLens AI Output", url: "", question: "", answer: "" };
 let mountedContext = null;
@@ -220,24 +252,33 @@ async function refreshWorkspace({ requestPermission = false } = {}) {
     if (mountedContext.memory) parts.push("memory.md");
     workspaceStatus.textContent = `Mounted: ${mountedContext.folderName} (${parts.join(", ") || "no .md files found"})`;
 
-    agentRoleSelect.innerHTML = '<option value="">Default Assistant</option>';
+    agentRoleSelect.innerHTML = "";
+    const defaultOpt = document.createElement("option");
+    defaultOpt.value = "";
+    defaultOpt.textContent = "Default Assistant";
+    defaultOpt.title = DEFAULT_ROLE_DESC;
+    agentRoleSelect.appendChild(defaultOpt);
+
     if (mountedContext.roles?.length) {
       mountedContext.roles.forEach((role) => {
         const opt = document.createElement("option");
         opt.value = role.name;
         opt.textContent = role.subtitle ? `${role.name} — ${role.subtitle}` : role.name;
+        opt.title = describeRole(role);
         agentRoleSelect.appendChild(opt);
       });
       if (mountedContext.roles.length >= 2) {
         const teamOpt = document.createElement("option");
         teamOpt.value = "__TEAM__";
         teamOpt.textContent = `Run Team Pipeline (${mountedContext.roles.length} agents)`;
+        teamOpt.title = describeTeam();
         agentRoleSelect.appendChild(teamOpt);
       }
       agentRoleWrap.classList.remove("hidden");
     } else {
       agentRoleWrap.classList.add("hidden");
     }
+    updateRoleDescription();
   } catch (err) {
     workspaceStatus.textContent = `Workspace error: ${err.message}`;
   }
