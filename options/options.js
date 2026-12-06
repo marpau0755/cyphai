@@ -39,6 +39,7 @@ const optSuggestStepSub = document.getElementById("opt-suggest-step-sub");
 const optCopyMkdirBtn = document.getElementById("opt-copy-mkdir-btn");
 const optCopyMkdirStatus = document.getElementById("opt-copy-mkdir-status");
 const optMountBtn = document.getElementById("opt-mount-btn");
+const optUnmountBtn = document.getElementById("opt-unmount-btn");
 const optStarterRow = document.getElementById("opt-starter-row");
 const optStarterSelect = document.getElementById("opt-starter-select");
 const optCreateTemplatesBtn = document.getElementById("opt-create-templates-btn");
@@ -469,6 +470,7 @@ async function refreshOptionsWorkspace(requestPermission = false) {
     if (!ctx?.mounted) {
       optWsStatus.textContent = "No folder mounted yet. Click below to mount one.";
       optMountBtn.textContent = "Mount Context Folder";
+      optUnmountBtn?.classList.add("hidden");
       optWsSuggest?.classList.remove("hidden");
       optStarterRow?.classList.add("hidden");
       optWsList?.classList.add("hidden");
@@ -477,6 +479,7 @@ async function refreshOptionsWorkspace(requestPermission = false) {
     } else if (ctx.needsPermission) {
       optWsStatus.textContent = `Mounted: ${ctx.folderName} (click below to grant access).`;
       optMountBtn.textContent = "Grant Folder Access";
+      optUnmountBtn?.classList.remove("hidden");
       optWsSuggest?.classList.add("hidden");
       optStarterRow?.classList.add("hidden");
       optWsList?.classList.add("hidden");
@@ -485,6 +488,7 @@ async function refreshOptionsWorkspace(requestPermission = false) {
     } else {
       optWsStatus.textContent = `Mounted: ${ctx.folderName} (${ctx.roles?.length || 0} agent(s), ${ctx.rules?.length || 0} rule(s))`;
       optMountBtn.textContent = "Change Mounted Folder";
+      optUnmountBtn?.classList.remove("hidden");
       optWsSuggest?.classList.add("hidden");
       optStarterRow?.classList.remove("hidden");
       if (optStarterSelect && ctx.hasAgentsMd) {
@@ -580,6 +584,12 @@ optMountBtn?.addEventListener("click", async () => {
       optWsStatus.textContent = `Mount error: ${err.message}`;
     }
   }
+});
+
+optUnmountBtn?.addEventListener("click", async () => {
+  if (!window.PageLensWorkspace) return;
+  await window.PageLensWorkspace.clearHandle();
+  await refreshOptionsWorkspace(false);
 });
 
 optSkillSaveBtn?.addEventListener("click", async () => {
