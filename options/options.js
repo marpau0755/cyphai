@@ -155,7 +155,7 @@ async function load() {
   themeSelectEl.value = theme;
   document.documentElement.dataset.theme = theme;
 
-  optEnabledEl.checked = settings?.enabled !== false;
+  optEnabledEl.checked = Boolean(settings?.contentShieldEnabled);
   optFilterScamEl.checked = Boolean(settings?.filters?.scamShield);
   optFilterAdsEl.checked = settings?.filters?.ads !== false;
   optFilterMatureEl.checked = Boolean(settings?.filters?.mature);
@@ -250,7 +250,8 @@ async function saveAllSettings() {
   const next = settings || {};
 
   next.theme = themeSelectEl.value || "auto";
-  next.enabled = optEnabledEl.checked;
+  next.contentShieldEnabled = optEnabledEl.checked;
+  if (next.enabled === undefined) next.enabled = true;
   next.filters = {
     ...(next.filters || {}),
     scamShield: optFilterScamEl.checked,

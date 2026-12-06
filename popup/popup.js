@@ -225,6 +225,7 @@ async function loadSettings() {
   const res = await chrome.storage.local.get("settings");
   settings = res.settings || {
     enabled: true,
+    contentShieldEnabled: false,
     filters: { ads: true, mature: false, clutter: false, scamShield: false },
     layout: "default",
     blockedKeywords: [],

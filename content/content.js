@@ -110,16 +110,21 @@
     });
   }
 
+  function isContentShieldActive(s = currentSettings) {
+    return Boolean(s?.enabled && s?.contentShieldEnabled);
+  }
+
   function applySettings(settings) {
     currentSettings = settings;
+    const shieldOn = isContentShieldActive(settings);
 
-    ROOT.classList.toggle("pagelens-enabled", Boolean(settings.enabled));
-    ROOT.classList.toggle("pagelens-filter-ads", Boolean(settings.enabled && settings.filters?.ads));
-    ROOT.classList.toggle("pagelens-filter-mature", Boolean(settings.enabled && settings.filters?.mature));
-    ROOT.classList.toggle("pagelens-filter-clutter", Boolean(settings.enabled && settings.filters?.clutter));
+    ROOT.classList.toggle("pagelens-enabled", shieldOn);
+    ROOT.classList.toggle("pagelens-filter-ads", Boolean(shieldOn && settings.filters?.ads));
+    ROOT.classList.toggle("pagelens-filter-mature", Boolean(shieldOn && settings.filters?.mature));
+    ROOT.classList.toggle("pagelens-filter-clutter", Boolean(shieldOn && settings.filters?.clutter));
 
     ROOT.classList.remove("pagelens-layout-default", "pagelens-layout-focus", "pagelens-layout-compact");
-    if (settings.enabled && settings.layout) {
+    if (shieldOn && settings.layout) {
       ROOT.classList.add(`pagelens-layout-${settings.layout}`);
     }
 
@@ -130,14 +135,14 @@
     scanDom();
     ensureObserver();
 
-    if (!SITE.skipScamScan && settings.enabled && settings.filters?.scamShield && !scamDismissed) {
+    if (!SITE.skipScamScan && shieldOn && settings.filters?.scamShield && !scamDismissed) {
       const canAutoAi = isAiConfiguredForAuto();
       runScamShield({ useAi: canAutoAi && !lastAiScamResult, forceBanner: false });
     } else {
       removeScamBanner();
     }
 
-    if (!SITE.skipScamScan && settings.enabled && (settings.filters?.scamShield || settings.aiFilterRule)) {
+    if (!SITE.skipScamScan && shieldOn && (settings.filters?.scamShield || settings.aiFilterRule)) {
       autoScanWithAi();
     }
   }
@@ -161,10 +166,10 @@
       clearTimeout(scanTimer);
       scanTimer = setTimeout(() => {
         scanDom();
-        if (currentSettings?.enabled && currentSettings?.filters?.scamShield && !scamDismissed) {
+        if (isContentShieldActive() && currentSettings?.filters?.scamShield && !scamDismissed) {
           runScamShield({ useAi: false, forceBanner: false });
         }
-        if (currentSettings?.enabled && (currentSettings?.filters?.scamShield || currentSettings?.aiFilterRule)) {
+        if (isContentShieldActive() && (currentSettings?.filters?.scamShield || currentSettings?.aiFilterRule)) {
           autoScanWithAi();
         }
       }, 350);
@@ -177,7 +182,7 @@
       () => {
         clearTimeout(scrollTimer);
         scrollTimer = setTimeout(() => {
-          if (!currentSettings?.enabled) return;
+          if (!isContentShieldActive()) return;
           scanDom();
           if (currentSettings?.filters?.scamShield || currentSettings?.aiFilterRule) {
             autoScanWithAi();
@@ -193,7 +198,7 @@
       el.classList.remove("pagelens-hidden");
     });
 
-    if (!currentSettings?.enabled) {
+    if (!isContentShieldActive()) {
       document.querySelectorAll(".pagelens-ai-hidden").forEach((el) => {
         el.classList.remove("pagelens-hidden", "pagelens-ai-hidden");
       });
@@ -646,7 +651,7 @@
     document.addEventListener(
       "click",
       (e) => {
-        if (!currentSettings?.enabled || !currentSettings?.filters?.scamShield) return;
+        if (!isContentShieldActive() || !currentSettings?.filters?.scamShield) return;
         const link = e.target?.closest?.("a[href]");
         if (!link) return;
         if (link.closest("#pagelens-scam-banner, #pagelens-link-guard")) return;

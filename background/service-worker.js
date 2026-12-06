@@ -1,5 +1,6 @@
 const DEFAULT_SETTINGS = {
   enabled: true,
+  contentShieldEnabled: false,
   theme: "auto", // "auto" | "light" | "dark"
   filters: {
     ads: true,
@@ -80,7 +81,7 @@ const THREAT_AUTO_UPDATE_MS = 24 * 60 * 60 * 1000;
 async function maybeAutoUpdateThreatList() {
   try {
     const settings = await getSettings();
-    if (!settings.enabled || !settings.filters?.scamShield || settings.threatAutoUpdate === false) {
+    if (!settings.enabled || !settings.contentShieldEnabled || !settings.filters?.scamShield || settings.threatAutoUpdate === false) {
       return;
     }
     const { threatList } = await chrome.storage.local.get("threatList");
@@ -96,7 +97,7 @@ async function maybeAutoUpdateThreatList() {
 chrome.storage.onChanged.addListener((changes, area) => {
   if (area === "local" && changes.settings?.newValue) {
     const next = changes.settings.newValue;
-    if (next.enabled && next.filters?.scamShield && next.threatAutoUpdate !== false) {
+    if (next.enabled && next.contentShieldEnabled && next.filters?.scamShield && next.threatAutoUpdate !== false) {
       maybeAutoUpdateThreatList();
     }
   }
@@ -110,7 +111,7 @@ const THREAT_AUTO_UPDATE_MS = 24 * 60 * 60 * 1000;
 async function maybeAutoUpdateThreatList() {
   try {
     const settings = await getSettings();
-    if (!settings.enabled || !settings.filters?.scamShield || settings.threatAutoUpdate === false) {
+    if (!settings.enabled || !settings.contentShieldEnabled || !settings.filters?.scamShield || settings.threatAutoUpdate === false) {
       return;
     }
     const { threatList } = await chrome.storage.local.get("threatList");
@@ -126,7 +127,7 @@ async function maybeAutoUpdateThreatList() {
 chrome.storage.onChanged.addListener((changes, area) => {
   if (area === "local" && changes.settings?.newValue) {
     const next = changes.settings.newValue;
-    if (next.enabled && next.filters?.scamShield && next.threatAutoUpdate !== false) {
+    if (next.enabled && next.contentShieldEnabled && next.filters?.scamShield && next.threatAutoUpdate !== false) {
       maybeAutoUpdateThreatList();
     }
   }
