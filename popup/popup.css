@@ -93,6 +93,15 @@ html[data-theme="dark"] {
   color: #dc2626;
 }
 
+.settings-arrow-btn.is-yellow {
+  color: #f59e0b;
+  animation: none;
+}
+
+.settings-arrow-btn.is-yellow:hover {
+  color: #d97706;
+}
+
 @keyframes cyphai-arrow-blink {
   0%, 100% {
     opacity: 1;
@@ -154,6 +163,15 @@ html[data-theme="dark"] {
   background: #22c55e;
 }
 
+.status-pill.is-yellow {
+  border-color: #fcd34d;
+  color: #b45309;
+}
+
+.status-pill.is-yellow .status-dot {
+  background: #f59e0b;
+}
+
 html[data-theme="dark"] .status-pill.is-red {
   border-color: #991b1b;
   color: #fca5a5;
@@ -164,6 +182,11 @@ html[data-theme="dark"] .status-pill.is-green {
   color: #86efac;
 }
 
+html[data-theme="dark"] .status-pill.is-yellow {
+  border-color: #92400e;
+  color: #fcd34d;
+}
+
 @media (prefers-color-scheme: dark) {
   html[data-theme="auto"] .status-pill.is-red {
     border-color: #991b1b;
@@ -172,6 +195,10 @@ html[data-theme="dark"] .status-pill.is-green {
   html[data-theme="auto"] .status-pill.is-green {
     border-color: #166534;
     color: #86efac;
+  }
+  html[data-theme="auto"] .status-pill.is-yellow {
+    border-color: #92400e;
+    color: #fcd34d;
   }
 }
 

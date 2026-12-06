@@ -303,6 +303,11 @@ h2 {
   animation: cyphai-border-blink 1.2s ease-in-out infinite;
 }
 
+.card.card-alert-yellow {
+  border: 2px solid #f59e0b;
+  animation: cyphai-border-blink-yellow 1.4s ease-in-out infinite;
+}
+
 @keyframes cyphai-border-blink {
   0%, 100% {
     border-color: #ef4444;
@@ -311,6 +316,17 @@ h2 {
   50% {
     border-color: rgba(239, 68, 68, 0.25);
     box-shadow: 0 0 0 0 rgba(239, 68, 68, 0);
+  }
+}
+
+@keyframes cyphai-border-blink-yellow {
+  0%, 100% {
+    border-color: #f59e0b;
+    box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.18);
+  }
+  50% {
+    border-color: rgba(245, 158, 11, 0.25);
+    box-shadow: 0 0 0 0 rgba(245, 158, 11, 0);
   }
 }
 

@@ -273,13 +273,18 @@ function syncStatusSummary() {
   popupModelPill?.classList.toggle("is-green", modelReady);
   popupModelPill?.classList.toggle("is-red", !modelReady);
   popupContentPill?.classList.toggle("is-green", contentReady);
-  popupContentPill?.classList.toggle("is-red", !contentReady);
+  popupContentPill?.classList.toggle("is-yellow", !contentReady);
+  popupContentPill?.classList.remove("is-red");
   popupContentBadge.textContent = contentReady ? "Context loaded" : "Context not loaded";
 
   if (!modelReady) {
+    popupSettingsArrow?.classList.remove("hidden", "is-yellow");
+  } else if (!contentReady) {
     popupSettingsArrow?.classList.remove("hidden");
+    popupSettingsArrow?.classList.add("is-yellow");
   } else {
     popupSettingsArrow?.classList.add("hidden");
+    popupSettingsArrow?.classList.remove("is-yellow");
   }
 }
 

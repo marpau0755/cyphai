@@ -30,6 +30,7 @@ const mcpTokenEl = document.getElementById("mcp-token");
 const mcpTestBtn = document.getElementById("mcp-test-btn");
 const mcpStatusEl = document.getElementById("mcp-status");
 
+const agentsRulesCard = document.getElementById("agents-rules");
 const optWsStatus = document.getElementById("opt-ws-status");
 const optMountBtn = document.getElementById("opt-mount-btn");
 const optWsList = document.getElementById("opt-ws-list");
@@ -385,13 +386,16 @@ async function refreshOptionsWorkspace(requestPermission = false) {
       optWsStatus.textContent = "No folder mounted yet. Click below to mount one.";
       optMountBtn.textContent = "Mount Context Folder";
       optWsList?.classList.add("hidden");
+      agentsRulesCard?.classList.add("card-alert-yellow");
     } else if (ctx.needsPermission) {
       optWsStatus.textContent = `Mounted: ${ctx.folderName} (click below to grant access).`;
       optMountBtn.textContent = "Grant Folder Access";
       optWsList?.classList.add("hidden");
+      agentsRulesCard?.classList.add("card-alert-yellow");
     } else {
       optWsStatus.textContent = `Mounted: ${ctx.folderName} (${ctx.roles?.length || 0} agent(s), ${ctx.rules?.length || 0} rule(s))`;
       optMountBtn.textContent = "Change Mounted Folder";
+      agentsRulesCard?.classList.remove("card-alert-yellow");
       renderOptionsWorkspaceList(ctx);
     }
   } catch (err) {
