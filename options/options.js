@@ -6,6 +6,7 @@ const optFilterScamEl = document.getElementById("opt-filter-scam");
 const optFilterAdsEl = document.getElementById("opt-filter-ads");
 const optFilterMatureEl = document.getElementById("opt-filter-mature");
 const optFilterClutterEl = document.getElementById("opt-filter-clutter");
+const aiEngineCard = document.getElementById("ai-engine");
 const aiModeEl = document.getElementById("ai-mode");
 const webgpuSection = document.getElementById("webgpu-section");
 const httpSection = document.getElementById("http-section");
@@ -93,7 +94,28 @@ function syncModeUi(mode, applyPreset = false) {
 
 aiModeEl.addEventListener("change", () => {
   syncModeUi(aiModeEl.value, true);
+  syncAiEngineAlert();
 });
+
+[aiEndpointEl, aiKeyEl].forEach((el) => {
+  el?.addEventListener("input", syncAiEngineAlert);
+});
+
+async function syncAiEngineAlert() {
+  const mode = aiModeEl.value;
+  let loaded = false;
+  if (mode === "webgpu") {
+    try {
+      const status = await chrome.runtime.sendMessage({ type: "WEBGPU_STATUS" });
+      loaded = Boolean(status?.loaded);
+    } catch {
+      loaded = false;
+    }
+  } else {
+    loaded = Boolean(aiEndpointEl.value.trim()) && (mode !== "openai" || Boolean(aiKeyEl.value.trim()));
+  }
+  aiEngineCard?.classList.toggle("card-alert-red", !loaded);
+}
 
 async function load() {
   const { settings, threatList } = await chrome.storage.local.get(["settings", "threatList"]);
@@ -155,6 +177,7 @@ async function load() {
   });
 
   syncModeUi(mode, false);
+  await syncAiEngineAlert();
 }
 
 function buildAiConfig() {
@@ -290,6 +313,7 @@ testBtn.addEventListener("click", async () => {
     testStatusEl.textContent = `Error: ${err.message}`;
   } finally {
     testBtn.disabled = false;
+    await syncAiEngineAlert();
   }
 });
 
@@ -305,6 +329,7 @@ unloadBtn.addEventListener("click", async () => {
     testStatusEl.textContent = `Error: ${err.message}`;
   } finally {
     unloadBtn.disabled = false;
+    await syncAiEngineAlert();
   }
 });
 

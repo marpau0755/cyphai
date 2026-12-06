@@ -299,6 +299,22 @@ h2 {
   gap: 10px;
 }
 
+.card.card-alert-red {
+  border: 2px solid #ef4444;
+  animation: cyphai-border-blink 1.2s ease-in-out infinite;
+}
+
+@keyframes cyphai-border-blink {
+  0%, 100% {
+    border-color: #ef4444;
+    box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.18);
+  }
+  50% {
+    border-color: rgba(239, 68, 68, 0.25);
+    box-shadow: 0 0 0 0 rgba(239, 68, 68, 0);
+  }
+}
+
 label {
   display: flex;
   flex-direction: column;
