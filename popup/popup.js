@@ -218,7 +218,7 @@ async function loadSettings() {
   const res = await chrome.storage.local.get("settings");
   settings = res.settings || {
     enabled: true,
-    filters: { ads: true, mature: false, clutter: false, scamShield: true },
+    filters: { ads: true, mature: false, clutter: false, scamShield: false },
     layout: "default",
     blockedKeywords: [],
     aiFilterRule: "",
@@ -227,7 +227,7 @@ async function loadSettings() {
 
   masterToggle.checked = Boolean(settings.enabled);
   document.documentElement.dataset.theme = settings.theme || "auto";
-  filterScam.checked = settings.filters?.scamShield !== false;
+  filterScam.checked = Boolean(settings.filters?.scamShield);
   filterAds.checked = Boolean(settings.filters?.ads);
   filterMature.checked = Boolean(settings.filters?.mature);
   filterClutter.checked = Boolean(settings.filters?.clutter);

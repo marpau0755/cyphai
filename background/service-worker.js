@@ -5,7 +5,7 @@ const DEFAULT_SETTINGS = {
     ads: true,
     mature: false,
     clutter: false,
-    scamShield: true
+    scamShield: false
   },
   layout: "default", // "default" | "focus" | "compact"
   blockedKeywords: [],
@@ -388,7 +388,7 @@ async function classifyItemsWithAi(items = [], rule = "") {
   }
 }
 
-async function autoScanItemsWithAi(items = [], scamShield = true, aiFilterRule = "") {
+async function autoScanItemsWithAi(items = [], scamShield = false, aiFilterRule = "") {
   if (!items.length || (!scamShield && !aiFilterRule.trim())) return [];
 
   const numbered = items
