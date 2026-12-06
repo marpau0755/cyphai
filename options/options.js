@@ -43,6 +43,7 @@ const optStarterRow = document.getElementById("opt-starter-row");
 const optStarterSelect = document.getElementById("opt-starter-select");
 const optCreateTemplatesBtn = document.getElementById("opt-create-templates-btn");
 const optWsList = document.getElementById("opt-ws-list");
+const optCustomContextBox = document.getElementById("opt-custom-context-box");
 const optSkillKind = document.getElementById("opt-skill-kind");
 const optSkillName = document.getElementById("opt-skill-name");
 const optSkillSubWrap = document.getElementById("opt-skill-sub-wrap");
@@ -471,6 +472,7 @@ async function refreshOptionsWorkspace(requestPermission = false) {
       optWsSuggest?.classList.remove("hidden");
       optStarterRow?.classList.add("hidden");
       optWsList?.classList.add("hidden");
+      optCustomContextBox?.classList.add("hidden");
       agentsRulesCard?.classList.add("card-alert-yellow");
     } else if (ctx.needsPermission) {
       optWsStatus.textContent = `Mounted: ${ctx.folderName} (click below to grant access).`;
@@ -478,6 +480,7 @@ async function refreshOptionsWorkspace(requestPermission = false) {
       optWsSuggest?.classList.add("hidden");
       optStarterRow?.classList.add("hidden");
       optWsList?.classList.add("hidden");
+      optCustomContextBox?.classList.add("hidden");
       agentsRulesCard?.classList.add("card-alert-yellow");
     } else {
       optWsStatus.textContent = `Mounted: ${ctx.folderName} (${ctx.roles?.length || 0} agent(s), ${ctx.rules?.length || 0} rule(s))`;
@@ -488,6 +491,8 @@ async function refreshOptionsWorkspace(requestPermission = false) {
         optStarterSelect.value = ctx.bundleType || "everyday";
       }
       optCreateTemplatesBtn?.classList.toggle("hidden", Boolean(ctx.hasAgentsMd));
+      const hasFiles = Boolean(ctx.hasAgentsMd || ctx.roles?.length || ctx.rules?.length);
+      optCustomContextBox?.classList.toggle("hidden", !hasFiles);
       agentsRulesCard?.classList.remove("card-alert-yellow");
       renderOptionsWorkspaceList(ctx);
     }
