@@ -1,3 +1,5 @@
+const unsavedBar = document.getElementById("unsaved-bar");
+const topSaveBtn = document.getElementById("top-save-btn");
 const themeSelectEl = document.getElementById("theme-select");
 const optEnabledEl = document.getElementById("opt-enabled");
 const optFilterScamEl = document.getElementById("opt-filter-scam");
@@ -169,7 +171,15 @@ themeSelectEl.addEventListener("change", () => {
   document.documentElement.dataset.theme = themeSelectEl.value;
 });
 
-saveBtn.addEventListener("click", async () => {
+function markDirty() {
+  unsavedBar?.classList.remove("hidden");
+}
+
+function clearDirty() {
+  unsavedBar?.classList.add("hidden");
+}
+
+async function saveAllSettings() {
   const { settings } = await chrome.storage.local.get("settings");
   const next = settings || {};
 
@@ -200,10 +210,29 @@ saveBtn.addEventListener("click", async () => {
   };
 
   await chrome.storage.local.set({ settings: next });
+  clearDirty();
   statusEl.textContent = "Saved!";
   setTimeout(() => {
     statusEl.textContent = "";
   }, 2000);
+}
+
+saveBtn.addEventListener("click", saveAllSettings);
+topSaveBtn?.addEventListener("click", saveAllSettings);
+
+[
+  "#appearance",
+  "#content-shield",
+  "#ai-engine",
+  "#github-backup",
+  "#ai-filter",
+  "#threat-list",
+  "#ad-cta",
+  "#blocked-keywords-card"
+].forEach((sel) => {
+  const section = document.querySelector(sel);
+  section?.addEventListener("input", markDirty);
+  section?.addEventListener("change", markDirty);
 });
 
 testBtn.addEventListener("click", async () => {
