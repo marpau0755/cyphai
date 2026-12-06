@@ -39,13 +39,17 @@
     </section>
 
     <section id="content-shield" class="card">
-      <h2>Content &amp; Scam Shield</h2>
-      <p class="hint">Toggle page filtering and scam protection features on or off.</p>
-      <div class="toggle-list">
-        <label class="toggle-row">
-          <span>Enable CyphAI on Web Pages</span>
+      <div class="card-header-row">
+        <div>
+          <h2>Content &amp; Scam Shield</h2>
+          <p class="hint" style="margin-bottom:0;">Toggle page filtering and scam protection features on or off.</p>
+        </div>
+        <label class="switch" title="Enable Content &amp; Scam Shield">
           <input type="checkbox" id="opt-enabled" />
+          <span class="slider"></span>
         </label>
+      </div>
+      <div id="opt-filter-group" class="toggle-list">
         <label class="toggle-row">
           <span>🛡️ Scam Shield (Fraud &amp; Scareware)</span>
           <input type="checkbox" id="opt-filter-scam" />

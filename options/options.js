@@ -99,6 +99,7 @@ async function load() {
   optFilterAdsEl.checked = settings?.filters?.ads !== false;
   optFilterMatureEl.checked = Boolean(settings?.filters?.mature);
   optFilterClutterEl.checked = Boolean(settings?.filters?.clutter);
+  syncFilterToggles();
 
   const ai = settings?.ai || {};
   const mode = ai.mode || "webgpu";
@@ -153,6 +154,16 @@ function buildAiConfig() {
     apiKey: aiKeyEl.value.trim()
   };
 }
+
+function syncFilterToggles() {
+  const on = optEnabledEl.checked;
+  [optFilterScamEl, optFilterAdsEl, optFilterMatureEl, optFilterClutterEl].forEach((cb) => {
+    cb.disabled = !on;
+    cb.closest(".toggle-row")?.classList.toggle("is-disabled", !on);
+  });
+}
+
+optEnabledEl.addEventListener("change", syncFilterToggles);
 
 themeSelectEl.addEventListener("change", () => {
   document.documentElement.dataset.theme = themeSelectEl.value;
