@@ -12,9 +12,8 @@ const popupModelPill = document.getElementById("popup-model-pill");
 const popupModelBadge = document.getElementById("popup-model-badge");
 const popupContentPill = document.getElementById("popup-content-pill");
 const popupContentBadge = document.getElementById("popup-content-badge");
-const popupModelHintRow = document.getElementById("popup-model-hint-row");
+const popupSettingsArrow = document.getElementById("popup-settings-arrow");
 const popupModelHint = document.getElementById("popup-model-hint");
-const popupOpenSettingsBtn = document.getElementById("popup-open-settings-btn");
 
 const aiEngineLabel = document.getElementById("ai-engine-label");
 const webgpuControls = document.getElementById("webgpu-controls");
@@ -278,10 +277,9 @@ function syncStatusSummary() {
   popupContentBadge.textContent = contentReady ? "Content loaded" : "Content not loaded";
 
   if (!modelReady || !contentReady) {
-    popupModelHint.textContent = "Use Settings (⚙️) to load.";
-    popupModelHintRow?.classList.remove("hidden");
+    popupSettingsArrow?.classList.remove("hidden");
   } else {
-    popupModelHintRow?.classList.add("hidden");
+    popupSettingsArrow?.classList.add("hidden");
   }
 }
 
@@ -393,7 +391,8 @@ async function refreshWebgpuStatus() {
       popupModelPill?.classList.remove("is-green");
       popupModelPill?.classList.add("is-red");
       popupModelHint.textContent = status.progressText || "Loading model...";
-      popupModelHintRow?.classList.remove("hidden");
+      popupModelHint?.classList.remove("hidden");
+      popupSettingsArrow?.classList.remove("hidden");
       unloadWebgpuBtn.classList.add("hidden");
       loadWebgpuBtn.textContent = "Downloading / Loading...";
       loadWebgpuBtn.disabled = true;
@@ -426,7 +425,7 @@ chrome.runtime.onMessage.addListener((msg) => {
     webgpuStatus.textContent = msg.text || `Loading (${pct}%)...`;
     popupModelBadge.textContent = `Loading model (${pct}%)...`;
     popupModelHint.textContent = msg.text || `Loading (${pct}%)...`;
-    popupModelHintRow?.classList.remove("hidden");
+    popupModelHint?.classList.remove("hidden");
     if (msg.progress >= 1) {
       isWebgpuLoaded = true;
       popupModelBadge.textContent = "Model loaded";
@@ -482,7 +481,7 @@ openAboutBtn.addEventListener("click", () => {
   chrome.tabs.create({ url: chrome.runtime.getURL("popup/about.html") });
 });
 
-popupOpenSettingsBtn?.addEventListener("click", () => {
+popupSettingsArrow?.addEventListener("click", () => {
   chrome.runtime.openOptionsPage();
 });
 
