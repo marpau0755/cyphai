@@ -274,9 +274,9 @@ function syncStatusSummary() {
   popupModelPill?.classList.toggle("is-red", !modelReady);
   popupContentPill?.classList.toggle("is-green", contentReady);
   popupContentPill?.classList.toggle("is-red", !contentReady);
-  popupContentBadge.textContent = contentReady ? "Content loaded" : "Content not loaded";
+  popupContentBadge.textContent = contentReady ? "Context loaded" : "Context not loaded";
 
-  if (!modelReady || !contentReady) {
+  if (!modelReady) {
     popupSettingsArrow?.classList.remove("hidden");
   } else {
     popupSettingsArrow?.classList.add("hidden");
