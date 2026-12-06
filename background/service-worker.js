@@ -25,6 +25,7 @@ const DEFAULT_SETTINGS = {
   ],
   aiFilterTopics: [],
   aiFilterRule: "",
+  threatAutoUpdate: true,
   ai: {
     mode: "webgpu", // "webgpu" | "ollama" | "remote" | "openai"
     webgpuModel: "Llama-3.2-1B-Instruct-q4f16_1-MLC",
@@ -73,12 +74,67 @@ chrome.runtime.onInstalled.addListener(async () => {
   const existing = await chrome.storage.local.get("settings");
   await chrome.storage.local.set({ settings: mergeDefaults(existing.settings) });
   chrome.sidePanel?.setPanelBehavior?.({ openPanelOnActionClick: true }).catch(() => {});
+
+const THREAT_AUTO_UPDATE_MS = 24 * 60 * 60 * 1000;
+
+async function maybeAutoUpdateThreatList() {
+  try {
+    const settings = await getSettings();
+    if (!settings.enabled || !settings.filters?.scamShield || settings.threatAutoUpdate === false) {
+      return;
+    }
+    const { threatList } = await chrome.storage.local.get("threatList");
+    const age = threatList?.updatedAt ? Date.now() - threatList.updatedAt : Infinity;
+    if (age >= THREAT_AUTO_UPDATE_MS) {
+      await updateThreatList(threatList?.sourceKey || "phishing_army");
+    }
+  } catch (err) {
+    console.warn("CyphAI threat list auto-update skipped:", err.message);
+  }
+}
+
+chrome.storage.onChanged.addListener((changes, area) => {
+  if (area === "local" && changes.settings?.newValue) {
+    const next = changes.settings.newValue;
+    if (next.enabled && next.filters?.scamShield && next.threatAutoUpdate !== false) {
+      maybeAutoUpdateThreatList();
+    }
+  }
+});
 });
 
 chrome.sidePanel?.setPanelBehavior?.({ openPanelOnActionClick: true }).catch(() => {});
 
+const THREAT_AUTO_UPDATE_MS = 24 * 60 * 60 * 1000;
+
+async function maybeAutoUpdateThreatList() {
+  try {
+    const settings = await getSettings();
+    if (!settings.enabled || !settings.filters?.scamShield || settings.threatAutoUpdate === false) {
+      return;
+    }
+    const { threatList } = await chrome.storage.local.get("threatList");
+    const age = threatList?.updatedAt ? Date.now() - threatList.updatedAt : Infinity;
+    if (age >= THREAT_AUTO_UPDATE_MS) {
+      await updateThreatList(threatList?.sourceKey || "phishing_army");
+    }
+  } catch (err) {
+    console.warn("CyphAI threat list auto-update skipped:", err.message);
+  }
+}
+
+chrome.storage.onChanged.addListener((changes, area) => {
+  if (area === "local" && changes.settings?.newValue) {
+    const next = changes.settings.newValue;
+    if (next.enabled && next.filters?.scamShield && next.threatAutoUpdate !== false) {
+      maybeAutoUpdateThreatList();
+    }
+  }
+});
+
 chrome.runtime.onStartup.addListener(async () => {
   const settings = await getSettings();
+  maybeAutoUpdateThreatList();
   if (settings.enabled && settings.ai?.mode === "webgpu" && settings.ai?.webgpuReadyOnce) {
     try {
       await ensureOffscreenDocument();
