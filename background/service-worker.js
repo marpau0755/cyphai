@@ -110,7 +110,7 @@ async function ensureOffscreenDocument() {
   offscreenCreating = chrome.offscreen.createDocument({
     url: "offscreen/offscreen.html",
     reasons: ["WORKERS"],
-    justification: "Run local WebGPU LLM inference for PageLens without blocking the UI or sleeping in the service worker."
+    justification: "Run local WebGPU LLM inference for CyphAI without blocking the UI or sleeping in the service worker."
   });
 
   try {
@@ -132,7 +132,7 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
     (async () => {
       const settings = await getSettings();
       if (!settings.enabled) {
-        throw new Error("PageLens is turned off. Enable the master toggle first.");
+        throw new Error("CyphAI is turned off. Enable the master toggle first.");
       }
       const modelId = message.modelId || settings.ai.webgpuModel;
       await ensureOffscreenDocument();
@@ -180,16 +180,21 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
     const systemContent =
       message.systemPrompt ||
       "You are a helpful, concise assistant answering questions about the current web page.";
-    handleAiChat([
-      {
-        role: "system",
-        content: systemContent
-      },
+    const history = Array.isArray(message.history) ? message.history.slice(-6) : [];
+    const messages = [
+      { role: "system", content: systemContent },
       {
         role: "user",
-        content: `Page content:\n${(message.pageContext || "").slice(0, 10000)}\n\nQuestion: ${message.question}`
-      }
-    ])
+        content: `Here is the webpage I am viewing:\n${(message.pageContext || "").slice(0, 6500)}`
+      },
+      {
+        role: "assistant",
+        content: "Got it. I have read the page. What would you like to know?"
+      },
+      ...history,
+      { role: "user", content: message.question }
+    ];
+    handleAiChat(messages, null, message.maxTokens)
       .then((answer) => sendResponse({ ok: true, answer }))
       .catch((err) => sendResponse({ ok: false, error: err.message }));
     return true;
@@ -238,10 +243,10 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
   }
 });
 
-async function handleAiChat(messages, overrideAi = null) {
+async function handleAiChat(messages, overrideAi = null, maxTokens = 4096) {
   const settings = await getSettings();
   if (!overrideAi && !settings.enabled) {
-    throw new Error("PageLens is turned off. Enable the master toggle in the popup.");
+    throw new Error("CyphAI is turned off. Enable the master toggle in the popup.");
   }
   const ai = overrideAi || settings.ai;
 
@@ -257,7 +262,8 @@ async function handleAiChat(messages, overrideAi = null) {
     }
     const res = await chrome.runtime.sendMessage({
       type: "OFFSCREEN_CHAT",
-      messages
+      messages,
+      maxTokens
     });
     if (!res?.ok) {
       throw new Error(res?.error || "In-browser WebGPU inference failed.");
@@ -267,12 +273,12 @@ async function handleAiChat(messages, overrideAi = null) {
 
   const endpoint = (ai.endpoint || "").trim();
   if (!endpoint) {
-    throw new Error("No API endpoint configured. Open PageLens Settings.");
+    throw new Error("No API endpoint configured. Open CyphAI Settings.");
   }
 
   const isLocal = endpoint.includes("localhost") || endpoint.includes("127.0.0.1");
   if (!ai.apiKey && !isLocal && ai.mode === "openai") {
-    throw new Error("No API key configured. Open PageLens Settings to add your key.");
+    throw new Error("No API key configured. Open CyphAI Settings to add your key.");
   }
 
   const headers = { "Content-Type": "application/json" };
@@ -546,14 +552,14 @@ async function pushReportToGithub(report) {
   const token = (gh.token || "").trim();
 
   if (!repo || !repo.includes("/")) {
-    throw new Error("Configure your GitHub repository (owner/repo) in PageLens Settings.");
+    throw new Error("Configure your GitHub repository (owner/repo) in CyphAI Settings.");
   }
   if (!token) {
-    throw new Error("Configure your GitHub Personal Access Token in PageLens Settings.");
+    throw new Error("Configure your GitHub Personal Access Token in CyphAI Settings.");
   }
 
   const datePrefix = new Date().toISOString().slice(0, 10);
-  const slug = (report?.title || "pagelens-report")
+  const slug = (report?.title || "cyphai-report")
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "")
@@ -563,7 +569,7 @@ async function pushReportToGithub(report) {
   const path = folder ? `${folder}/${filename}` : filename;
 
   const mdContent = [
-    `# ${report?.title || "PageLens Report"}`,
+    `# ${report?.title || "CyphAI Report"}`,
     "",
     `- **Prompt:** ${report?.question || ""}`,
     report?.url ? `- **Source:** ${report.url}` : null,
@@ -592,7 +598,7 @@ async function pushReportToGithub(report) {
       "Content-Type": "application/json"
     },
     body: JSON.stringify({
-      message: `Add PageLens report: ${filename}`,
+      message: `Add CyphAI report: ${filename}`,
       content: encodedContent,
       branch
     })

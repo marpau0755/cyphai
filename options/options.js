@@ -17,6 +17,17 @@ const ghBranchEl = document.getElementById("gh-branch");
 const ghFolderEl = document.getElementById("gh-folder");
 const ghTokenEl = document.getElementById("gh-token");
 
+const optWsStatus = document.getElementById("opt-ws-status");
+const optMountBtn = document.getElementById("opt-mount-btn");
+const optWsList = document.getElementById("opt-ws-list");
+const optSkillKind = document.getElementById("opt-skill-kind");
+const optSkillName = document.getElementById("opt-skill-name");
+const optSkillSubWrap = document.getElementById("opt-skill-sub-wrap");
+const optSkillSub = document.getElementById("opt-skill-sub");
+const optSkillBody = document.getElementById("opt-skill-body");
+const optSkillSaveBtn = document.getElementById("opt-skill-save-btn");
+const optSkillStatus = document.getElementById("opt-skill-status");
+
 const aiFilterRuleEl = document.getElementById("ai-filter-rule");
 const threatSourceEl = document.getElementById("threat-source");
 const updateThreatBtn = document.getElementById("update-threat-btn");
@@ -216,4 +227,136 @@ updateThreatBtn.addEventListener("click", async () => {
   }
 });
 
+async function refreshOptionsWorkspace(requestPermission = false) {
+  if (!window.PageLensWorkspace) return;
+  try {
+    const ctx = await window.PageLensWorkspace.readMountedContext({ requestPermission });
+    if (!ctx?.mounted) {
+      optWsStatus.textContent = "No folder mounted yet. Click below to mount one.";
+      optMountBtn.textContent = "Mount Context Folder";
+      optWsList?.classList.add("hidden");
+    } else if (ctx.needsPermission) {
+      optWsStatus.textContent = `Mounted: ${ctx.folderName} (click below to grant access).`;
+      optMountBtn.textContent = "Grant Folder Access";
+      optWsList?.classList.add("hidden");
+    } else {
+      optWsStatus.textContent = `Mounted: ${ctx.folderName} (${ctx.roles?.length || 0} agent(s), ${ctx.rules?.length || 0} rule(s))`;
+      optMountBtn.textContent = "Change Mounted Folder";
+      renderOptionsWorkspaceList(ctx);
+    }
+  } catch (err) {
+    optWsStatus.textContent = `Workspace error: ${err.message}`;
+  }
+}
+
+function renderOptionsWorkspaceList(ctx) {
+  if (!optWsList) return;
+  const roles = ctx.roles || [];
+  const rules = ctx.rules || [];
+  if (!roles.length && !rules.length) {
+    optWsList.innerHTML = '<div class="hint" style="margin:0;">No agents or rules found in this folder yet.</div>';
+    optWsList.classList.remove("hidden");
+    return;
+  }
+
+  optWsList.innerHTML = "";
+  if (roles.length) {
+    const h = document.createElement("h3");
+    h.textContent = "Loaded Agents (AGENTS.md)";
+    optWsList.appendChild(h);
+    roles.forEach((r) => {
+      const div = document.createElement("div");
+      div.className = "ws-item";
+      const strong = document.createElement("strong");
+      strong.textContent = r.subtitle ? `${r.name} — ${r.subtitle}` : r.name;
+      div.appendChild(strong);
+      const body = (r.instructions || "").trim();
+      if (body) {
+        const p = document.createElement("div");
+        p.style.whiteSpace = "pre-wrap";
+        p.style.marginTop = "2px";
+        p.textContent = body;
+        div.appendChild(p);
+      }
+      optWsList.appendChild(div);
+    });
+  }
+
+  if (rules.length) {
+    const h = document.createElement("h3");
+    h.textContent = "Loaded Rules (rules/)";
+    if (roles.length) h.style.marginTop = "6px";
+    optWsList.appendChild(h);
+    rules.forEach((rule) => {
+      const div = document.createElement("div");
+      div.className = "ws-item";
+      const strong = document.createElement("strong");
+      strong.textContent = rule.name;
+      div.appendChild(strong);
+      const cleaned = (rule.content || "").replace(/^#.*\r?\n+/m, "").trim();
+      if (cleaned) {
+        const p = document.createElement("div");
+        p.style.whiteSpace = "pre-wrap";
+        p.style.marginTop = "2px";
+        p.textContent = cleaned;
+        div.appendChild(p);
+      }
+      optWsList.appendChild(div);
+    });
+  }
+
+  optWsList.classList.remove("hidden");
+}
+
+optSkillKind?.addEventListener("change", () => {
+  const isAgent = optSkillKind.value === "agent";
+  optSkillSubWrap.classList.toggle("hidden", !isAgent);
+  optSkillName.placeholder = isAgent ? "@Auditor" : "banking-checks";
+});
+
+optMountBtn?.addEventListener("click", async () => {
+  try {
+    const ctx = await window.PageLensWorkspace.readMountedContext({ requestPermission: false });
+    if (ctx?.mounted && ctx.needsPermission) {
+      await refreshOptionsWorkspace(true);
+    } else {
+      await window.PageLensWorkspace.mountContextFolder();
+      await refreshOptionsWorkspace(false);
+    }
+  } catch (err) {
+    if (err.name !== "AbortError") {
+      optWsStatus.textContent = `Mount error: ${err.message}`;
+    }
+  }
+});
+
+optSkillSaveBtn?.addEventListener("click", async () => {
+  const name = optSkillName.value.trim();
+  const body = optSkillBody.value.trim();
+  if (!name || !body) {
+    optSkillStatus.textContent = "Enter both a name and instructions.";
+    return;
+  }
+  optSkillSaveBtn.disabled = true;
+  optSkillStatus.textContent = "Saving...";
+  try {
+    if (optSkillKind.value === "agent") {
+      const res = await window.PageLensWorkspace.addAgentRole(name, optSkillSub.value, body);
+      optSkillStatus.textContent = `Added ${res.roleName} to AGENTS.md! (Click Reload Rules in Side Panel.)`;
+    } else {
+      const res = await window.PageLensWorkspace.saveRuleFile(name, body);
+      optSkillStatus.textContent = `Saved rules/${res.filename}! (Click Reload Rules in Side Panel.)`;
+    }
+    optSkillName.value = "";
+    optSkillSub.value = "";
+    optSkillBody.value = "";
+    await refreshOptionsWorkspace(false);
+  } catch (err) {
+    optSkillStatus.textContent = `Error: ${err.message}`;
+  } finally {
+    optSkillSaveBtn.disabled = false;
+  }
+});
+
+refreshOptionsWorkspace(false);
 load();

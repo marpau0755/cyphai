@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>About PageLens</title>
+  <title>About CyphAI</title>
   <link rel="stylesheet" href="../options/options.css" />
   <style>
     .hero {
@@ -186,9 +186,9 @@
 
     <div class="content">
     <div class="hero">
-      <img src="../icons/icon128.png" alt="PageLens Logo" />
+      <img src="../icons/icon128.png" alt="CyphAI Logo" />
       <div>
-        <h1>About &amp; Learn PageLens</h1>
+        <h1>About &amp; Learn CyphAI</h1>
         <p class="hint" style="margin:4px 0 0;">Your 100% local, privacy-first browser AI assistant—and a guide to every part of it.</p>
       </div>
     </div>
@@ -201,9 +201,9 @@
     </div>
 
     <section class="card" id="what">
-      <h2>What Is PageLens?</h2>
+      <h2>What Is CyphAI?</h2>
       <p class="hint" style="margin-bottom:0;line-height:1.55;">
-        PageLens is an open-source browser extension that runs a small Large Language Model (LLM) directly inside your browser using WebGPU—or connects to your own local Ollama / LAN server. You can summarize articles, ask questions about any open tab, and export answers to Word or PDF without sending your data to third-party cloud AI services.
+        CyphAI is an open-source browser extension that runs a small Large Language Model (LLM) directly inside your browser using WebGPU—or connects to your own local Ollama / LAN server. You can summarize articles, ask questions about any open tab, and export answers to Word or PDF without sending your data to third-party cloud AI services.
       </p>
     </section>
 
@@ -213,12 +213,12 @@
         <li><strong>Complete Privacy — Nothing Leaves Your Browser:</strong> All prompts and page text are processed locally on your machine. You can log into your online banking ledger, medical portal, or private email and summarize transactions or documents—zero bytes ever leave your browser or computer.</li>
         <li><strong>No Tokens, Always Free:</strong> There are no subscriptions, no per-token fees, and no usage caps. Once a model is downloaded to your browser cache, you can ask unlimited questions—even offline.</li>
         <li><strong>One-Click Setup:</strong> No terminal, Python, or external software required for In-Browser WebGPU mode. Just click <em>Load Local AI</em> and start chatting.</li>
-        <li><strong>Power-User Flexibility:</strong> Want larger models? Open <strong>Settings (⚙️)</strong> anytime to point PageLens at Local Ollama, a Linux box on your network, or your own OpenAI-compatible API key.</li>
+        <li><strong>Power-User Flexibility:</strong> Want larger models? Open <strong>Settings (⚙️)</strong> anytime to point CyphAI at Local Ollama, a Linux box on your network, or your own OpenAI-compatible API key.</li>
         <li><strong>Built-In Export:</strong> Save any AI summary or draft straight to <strong>Word (.doc)</strong> or <strong>PDF</strong> in one click.</li>
       </ul>
     </section>
 
-    <h2 style="margin:8px 0 0;font-size:18px;">Guide to Every Part of PageLens</h2>
+    <h2 style="margin:8px 0 0;font-size:18px;">Guide to Every Part of CyphAI</h2>
 
     <section class="card guide-card" id="engine">
       <h2>1. Local AI Engine</h2>
@@ -234,7 +234,7 @@
 
     <section class="card guide-card" id="ask">
       <h2>2. Ask AI About This Page</h2>
-      <p>PageLens reads the visible text of the tab you are on and sends it—along with your question—to the model running on your own machine. Try prompts like <code>Summarize this page</code>, <code>List every date and dollar amount</code>, or <code>Explain this in simple terms</code>.</p>
+      <p>CyphAI reads the visible text of the tab you are on and sends it—along with your question—to the model running on your own machine. Try prompts like <code>Summarize this page</code>, <code>List every date and dollar amount</code>, or <code>Explain this in simple terms</code>.</p>
       <p>Local models are small, so very long pages are trimmed and answers may need a second, more specific question. Always double-check important numbers yourself.</p>
     </section>
 
@@ -250,18 +250,18 @@
 
     <section class="card guide-card" id="folder">
       <h2>4. Context Folder (Optional, For Power Users)</h2>
-      <p>Click <strong>Mount Folder</strong> and choose any folder on your computer. PageLens can then read instructions from files you control—nothing is uploaded anywhere, and you can unmount at any time.</p>
-      <p><strong>Suggested location:</strong> a dedicated <code>Workspace/PageLens</code> folder. A dedicated folder keeps your agents, rules, and memory in one predictable place that's easy to back up or push to GitHub. Browsers won't let you mount protected locations like the root of a drive or system folders (<code>Windows</code>, <code>Program Files</code>, <code>/usr</code>, <code>/etc</code>), so use a normal folder like this one.</p>
-      <p><strong>How to create it:</strong> click <strong>Mount Folder</strong> and use the <em>New folder</em> button in the window that opens to make <code>Workspace</code>, then <code>PageLens</code> inside it. Select <code>PageLens</code> and confirm. Prefer a terminal? The Context Folder card has a <strong>Copy folder command</strong> button tailored to your system:</p>
+      <p>Click <strong>Mount Folder</strong> and choose any folder on your computer. CyphAI can then read instructions from files you control—nothing is uploaded anywhere, and you can unmount at any time.</p>
+      <p><strong>Suggested location:</strong> a dedicated <code>Workspace/CyphAI</code> folder. A dedicated folder keeps your agents, rules, and memory in one predictable place that's easy to back up or push to GitHub. Browsers won't let you mount protected locations like the root of a drive or system folders (<code>Windows</code>, <code>Program Files</code>, <code>/usr</code>, <code>/etc</code>), so use a normal folder like this one.</p>
+      <p><strong>How to create it:</strong> click <strong>Mount Folder</strong> and use the <em>New folder</em> button in the window that opens to make <code>Workspace</code>, then <code>CyphAI</code> inside it. Select <code>CyphAI</code> and confirm. Prefer a terminal? The Context Folder card has a <strong>Copy folder command</strong> button tailored to your system:</p>
       <ul class="guide-list">
-        <li><strong>Windows:</strong> <code>C:\Workspace\PageLens</code>, created from PowerShell with <code>New-Item -ItemType Directory -Force -Path "C:\Workspace\PageLens"</code></li>
-        <li><strong>macOS:</strong> <code>~/Workspace/PageLens</code>, created from Terminal with <code>mkdir -p ~/Workspace/PageLens</code></li>
-        <li><strong>Linux / ChromeOS:</strong> <code>~/Workspace/PageLens</code>, created from a terminal with <code>mkdir -p ~/Workspace/PageLens</code></li>
+        <li><strong>Windows:</strong> <code>C:\Workspace\CyphAI</code>, created from PowerShell with <code>New-Item -ItemType Directory -Force -Path "C:\Workspace\CyphAI"</code></li>
+        <li><strong>macOS:</strong> <code>~/Workspace/CyphAI</code>, created from Terminal with <code>mkdir -p ~/Workspace/CyphAI</code></li>
+        <li><strong>Linux / ChromeOS:</strong> <code>~/Workspace/CyphAI</code>, created from a terminal with <code>mkdir -p ~/Workspace/CyphAI</code></li>
       </ul>
-      <p>New to this? Mount an empty folder and click <strong>Create Starter Files</strong>. PageLens writes a ready-to-use set of files (it never overwrites existing ones):</p>
+      <p>New to this? Mount an empty folder and click <strong>Create Starter Files</strong>. CyphAI writes a ready-to-use set of files (it never overwrites existing ones):</p>
 <pre>your-folder/
   AGENTS.md          ← your AI helpers (roles)
-  memory.md          ← notes PageLens remembers
+  memory.md          ← notes CyphAI remembers
   rules/
     general.md       ← ground rules
     privacy-and-tone.md</pre>
@@ -312,7 +312,7 @@ something is not listed, say "Not listed."</pre>
     <section class="card guide-card" id="tips">
       <h2>Tips &amp; Good To Know</h2>
       <ul class="guide-list">
-        <li>The master toggle at the top of the panel turns PageLens fully on or off.</li>
+        <li>The master toggle at the top of the panel turns CyphAI fully on or off.</li>
         <li>Browsers can't read special pages (like <code>chrome://</code> pages or the web store), so "Ask AI" won't work there.</li>
         <li>Bigger models give better answers but use more memory—start small and move up if needed.</li>
         <li>Using a cloud API key or remote server sends your prompt to that service. In-Browser WebGPU and a local Ollama on your own machine keep everything private.</li>

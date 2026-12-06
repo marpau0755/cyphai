@@ -530,8 +530,8 @@
     const risk = (aiResult?.riskLevel || (signals.length > 0 ? "high" : "low")).toUpperCase();
     const headline =
       risk === "LOW" && signals.length === 0
-        ? "PageLens Scam Shield: Looks Safe"
-        : "PageLens Scam Shield: Pause & Double-Check";
+        ? "CyphAI Scam Shield: Looks Safe"
+        : "CyphAI Scam Shield: Pause & Double-Check";
 
     const details = aiResult
       ? `${aiResult.reason} ${aiResult.advice}`

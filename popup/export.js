@@ -2,7 +2,7 @@ async function initExport() {
   const { pendingExport } = await chrome.storage.local.get("pendingExport");
   if (!pendingExport) return;
 
-  document.getElementById("doc-title").textContent = pendingExport.title || "PageLens AI Output";
+  document.getElementById("doc-title").textContent = pendingExport.title || "CyphAI Output";
   document.getElementById("doc-prompt").textContent = pendingExport.question || "";
   document.getElementById("doc-date").textContent = pendingExport.generatedAt || "";
 

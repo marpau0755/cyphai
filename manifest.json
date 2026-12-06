@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "PageLens",
-  "version": "0.2.0",
-  "description": "Privacy-first Scam Shield, content & layout filtering, and one-click local AI (WebGPU / Ollama / BYOK) for any web page.",
+  "name": "CyphAI - Browser Chat Bot",
+  "version": "0.3.0",
+  "description": "Free, unlimited, 100% local AI browser chatbot (WebGPU / Ollama / BYOK) with mounted AGENTS.md/rules and Word/PDF/GitHub export.",
   "permissions": [
     "storage",
     "activeTab",
@@ -17,7 +17,7 @@
     "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'self';"
   },
   "action": {
-    "default_title": "PageLens",
+    "default_title": "CyphAI",
     "default_icon": {
       "16": "icons/icon16.png",
       "48": "icons/icon48.png",
@@ -43,7 +43,7 @@
   "options_page": "options/options.html",
   "browser_specific_settings": {
     "gecko": {
-      "id": "pagelens@example.local",
+      "id": "cyphai@example.local",
       "strict_min_version": "109.0"
     }
   }

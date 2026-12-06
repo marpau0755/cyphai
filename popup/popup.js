@@ -26,6 +26,8 @@ const aiFilterStatus = document.getElementById("ai-filter-status");
 const aiQuestion = document.getElementById("ai-question");
 const aiAskBtn = document.getElementById("ai-ask");
 const aiResponse = document.getElementById("ai-response");
+const chatThread = document.getElementById("chat-thread");
+const clearChatBtn = document.getElementById("clear-chat-btn");
 const aiExportActions = document.getElementById("ai-export-actions");
 const exportWordBtn = document.getElementById("export-word-btn");
 const exportPdfBtn = document.getElementById("export-pdf-btn");
@@ -45,25 +47,25 @@ const osName = isWindows ? "windows" : isMac ? "mac" : "linux";
 
 const FOLDER_GUIDE = {
   windows: {
-    path: "C:\\Workspace\\PageLens",
-    command: 'New-Item -ItemType Directory -Force -Path "C:\\Workspace\\PageLens"',
+    path: "C:\\Workspace\\CyphAI",
+    command: 'New-Item -ItemType Directory -Force -Path "C:\\Workspace\\CyphAI"',
     terminal: "PowerShell (Start menu → type \"PowerShell\")",
     navStep: "In the window that opens, go to <code>C:\\</code>, click <strong>New folder</strong>, and name it <code>Workspace</code>.",
-    subStep: "Open <code>Workspace</code>, click <strong>New folder</strong> again, and name it <code>PageLens</code>."
+    subStep: "Open <code>Workspace</code>, click <strong>New folder</strong> again, and name it <code>CyphAI</code>."
   },
   mac: {
-    path: "~/Workspace/PageLens",
-    command: "mkdir -p ~/Workspace/PageLens",
+    path: "~/Workspace/CyphAI",
+    command: "mkdir -p ~/Workspace/CyphAI",
     terminal: "Terminal (Applications → Utilities → Terminal)",
     navStep: "In the window that opens, pick your home folder (your username in the sidebar), click <strong>New Folder</strong>, and name it <code>Workspace</code>.",
-    subStep: "Open <code>Workspace</code>, click <strong>New Folder</strong> again, and name it <code>PageLens</code>."
+    subStep: "Open <code>Workspace</code>, click <strong>New Folder</strong> again, and name it <code>CyphAI</code>."
   },
   linux: {
-    path: "~/Workspace/PageLens",
-    command: "mkdir -p ~/Workspace/PageLens",
+    path: "~/Workspace/CyphAI",
+    command: "mkdir -p ~/Workspace/CyphAI",
     terminal: "a terminal (Ctrl+Alt+T on most distros)",
     navStep: "In the window that opens, go to your <strong>Home</strong> folder, click the <strong>New Folder</strong> button (or <code>Ctrl+Shift+N</code>), and name it <code>Workspace</code>.",
-    subStep: "Open <code>Workspace</code>, create another folder named <code>PageLens</code>."
+    subStep: "Open <code>Workspace</code>, create another folder named <code>CyphAI</code>."
   }
 };
 
@@ -91,6 +93,8 @@ copyMkdirBtn?.addEventListener("click", async () => {
 });
 const mountFolderBtn = document.getElementById("mount-folder-btn");
 const reloadWorkspaceBtn = document.getElementById("reload-workspace-btn");
+const starterBundleRow = document.getElementById("starter-bundle-row");
+const starterBundleSelect = document.getElementById("starter-bundle-select");
 const createTemplatesBtn = document.getElementById("create-templates-btn");
 const unmountFolderBtn = document.getElementById("unmount-folder-btn");
 const agentRoleWrap = document.getElementById("agent-role-wrap");
@@ -102,15 +106,47 @@ const DEFAULT_ROLE_DESC =
 
 function describeRole(role) {
   const text = (role?.instructions || "").replace(/\s+/g, " ").trim();
-  const preview = text.length > 220 ? `${text.slice(0, 217)}...` : text;
-  return preview
-    ? `${role.name}: ${preview}`
+  return text
+    ? `${role.name}: ${text}`
     : `${role.name}: no instructions written yet. Add them under this heading in AGENTS.md.`;
 }
 
 function describeTeam() {
   const names = (mountedContext?.roles || []).map((r) => r.name).join(" → ");
-  return `Runs every agent in order, passing each one's answer to the next: ${names}. Takes longer, since the AI runs once per agent.`;
+  if (mountedContext?.bundleType === "everyday") {
+    return `Fast Everyday Mode (<10s): combines your helpers (${names}) into one quick pass.`;
+  }
+  return `Thorough Business Mode (1–2 min): Project Manager selects only the relevant agents (${names}) and runs them step-by-step for highest quality.`;
+}
+
+async function selectRelevantRoles(question, pageContext, roles) {
+  const roleSummary = roles
+    .map((r) => `- ${r.name}${r.subtitle ? ` (${r.subtitle})` : ""}: ${(r.instructions || "").replace(/\s+/g, " ").trim().slice(0, 140)}`)
+    .join("\n");
+
+  try {
+    const reply = await chrome.runtime.sendMessage({
+      type: "ASK_AI",
+      question: `User question: "${question}"\n\nAvailable roles:\n${roleSummary}\n\nPick ONLY the roles needed for this question and skip irrelevant ones (for example, skip @UIUX on banking/receipt/data lookups). Return ONLY a JSON array of role names in execution order, e.g. ["@FactFinder","@Writer"].`,
+      pageContext: pageContext.slice(0, 1500),
+      systemPrompt: "You are a Project Manager routing tasks to the right specialists. Output ONLY a JSON array of @Role names."
+    });
+    if (reply?.ok && reply.answer) {
+      const match = reply.answer.match(/\[[\s\S]*?\]/);
+      if (match) {
+        const parsed = JSON.parse(match[0]);
+        if (Array.isArray(parsed)) {
+          const valid = parsed
+            .map((name) => roles.find((r) => r.name.toLowerCase() === String(name).trim().toLowerCase()))
+            .filter(Boolean);
+          if (valid.length > 0) return valid;
+        }
+      }
+    }
+  } catch {
+    // Fallback to all roles if routing fails
+  }
+  return roles;
 }
 
 function updateRoleDescription() {
@@ -128,8 +164,10 @@ function updateRoleDescription() {
 
 agentRoleSelect?.addEventListener("change", updateRoleDescription);
 
-let lastExportData = { title: "PageLens AI Output", url: "", question: "", answer: "" };
+let lastExportData = { title: "CyphAI Output", url: "", question: "", answer: "" };
 let mountedContext = null;
+let chatHistory = [];
+let chatPageUrl = "";
 
 let settings = null;
 let isWebgpuLoaded = false;
@@ -143,14 +181,22 @@ function syncChatAvailability() {
   if (askCard) {
     askCard.classList.toggle("disabled-card", !chatReady);
   }
+  const wsCard = workspaceStatus?.closest("section.card");
+  if (wsCard) {
+    wsCard.classList.toggle("disabled-card", !chatReady);
+  }
+  [mountFolderBtn, reloadWorkspaceBtn, unmountFolderBtn, starterBundleSelect, createTemplatesBtn, agentRoleSelect].forEach((el) => {
+    if (el) el.disabled = !chatReady;
+  });
+
   aiAskBtn.disabled = !chatReady;
   aiQuestion.disabled = !chatReady;
   aiQuestion.placeholder =
     !isEnabled
-      ? "Enable PageLens above to use AI..."
+      ? "Enable CyphAI above to use AI..."
       : mode === "webgpu" && !isWebgpuLoaded
-        ? "Load Local AI above first to enable chat..."
-        : "Summarize this page or ask a question...";
+        ? "Load Local AI above first to unlock..."
+        : "Ask a question or follow-up (Enter to send)...";
 }
 
 function syncMasterState() {
@@ -222,7 +268,7 @@ async function refreshWorkspace({ requestPermission = false } = {}) {
       workspaceSuggest?.classList.remove("hidden");
       mountFolderBtn.textContent = "Mount Folder";
       reloadWorkspaceBtn.classList.add("hidden");
-      createTemplatesBtn.classList.add("hidden");
+      starterBundleRow?.classList.add("hidden");
       unmountFolderBtn.classList.add("hidden");
       agentRoleWrap.classList.add("hidden");
       saveMemoryBtn.classList.add("hidden");
@@ -237,14 +283,18 @@ async function refreshWorkspace({ requestPermission = false } = {}) {
     if (mountedContext.needsPermission) {
       workspaceStatus.textContent = `Mounted: ${mountedContext.folderName} (click Reload Rules to grant access).`;
       reloadWorkspaceBtn.textContent = "Grant Access";
-      createTemplatesBtn.classList.add("hidden");
+      starterBundleRow?.classList.add("hidden");
       agentRoleWrap.classList.add("hidden");
       saveMemoryBtn.classList.add("hidden");
       return;
     }
 
     reloadWorkspaceBtn.textContent = "Reload Rules";
-    createTemplatesBtn.classList.toggle("hidden", Boolean(mountedContext.hasAgentsMd && mountedContext.rules?.length));
+    starterBundleRow?.classList.remove("hidden");
+    if (starterBundleSelect && mountedContext.hasAgentsMd) {
+      starterBundleSelect.value = mountedContext.bundleType || "everyday";
+    }
+    createTemplatesBtn.classList.toggle("hidden", Boolean(mountedContext.hasAgentsMd));
     saveMemoryBtn.classList.remove("hidden");
     const parts = [];
     if (mountedContext.hasAgentsMd) parts.push("AGENTS.md");
@@ -520,14 +570,26 @@ reloadWorkspaceBtn?.addEventListener("click", () => {
   refreshWorkspace({ requestPermission: true });
 });
 
+starterBundleSelect?.addEventListener("change", async () => {
+  if (!mountedContext?.hasAgentsMd) return;
+  starterBundleSelect.disabled = true;
+  try {
+    await window.PageLensWorkspace.createStarterTemplates(starterBundleSelect.value, { overwriteAgents: true });
+    await refreshWorkspace({ requestPermission: false });
+  } catch (err) {
+    workspaceStatus.textContent = `Bundle switch error: ${err.message}`;
+  } finally {
+    starterBundleSelect.disabled = false;
+  }
+});
+
 createTemplatesBtn?.addEventListener("click", async () => {
   createTemplatesBtn.disabled = true;
   try {
-    const res = await window.PageLensWorkspace.createStarterTemplates();
+    const bundle = starterBundleSelect?.value || "everyday";
+    const overwrite = Boolean(mountedContext?.hasAgentsMd);
+    await window.PageLensWorkspace.createStarterTemplates(bundle, { overwriteAgents: overwrite });
     await refreshWorkspace({ requestPermission: false });
-    if (res.createdCount === 0) {
-      workspaceStatus.textContent += " (Starter files already exist.)";
-    }
   } catch (err) {
     workspaceStatus.textContent = `Template error: ${err.message}`;
   } finally {
@@ -565,62 +627,177 @@ function buildSystemPrompt(roleOverride = null) {
   return sections.join("\n\n");
 }
 
+async function getPageContext(tab) {
+  if (!tab?.id) {
+    throw new Error("No active browser tab found.");
+  }
+  const url = tab.url || "";
+  if (/^(chrome|edge|about|chrome-extension):\/\//i.test(url) || url.includes("chromewebstore.google.com")) {
+    throw new Error("CyphAI cannot read browser system pages or the Extension Store. Switch to a regular webpage tab.");
+  }
+
+  try {
+    return await chrome.tabs.sendMessage(tab.id, { type: "EXTRACT_PAGE_CONTEXT" });
+  } catch (err) {
+    const msg = err?.message || "";
+    if (!/Receiving end does not exist|Could not establish connection/i.test(msg)) {
+      throw err;
+    }
+
+    // Attempt automatic content-script injection so user doesn't have to refresh after extension reload
+    try {
+      await chrome.scripting.insertCSS({ target: { tabId: tab.id }, files: ["content/content.css"] });
+      await chrome.scripting.executeScript({
+        target: { tabId: tab.id },
+        files: ["content/site-configs.js", "content/content.js"]
+      });
+      return await chrome.tabs.sendMessage(tab.id, { type: "EXTRACT_PAGE_CONTEXT" });
+    } catch {
+      if (url.startsWith("file://")) {
+        throw new Error("Cannot read this local file. Enable 'Allow access to file URLs' in CyphAI Details, then refresh the tab.");
+      }
+      throw new Error("Could not connect to this page. If you just installed or reloaded CyphAI, please refresh the webpage (F5) and try again.");
+    }
+  }
+}
+
+function appendChatBubble(role, text) {
+  chatThread.classList.remove("hidden");
+  clearChatBtn.classList.remove("hidden");
+  const div = document.createElement("div");
+  div.className = `chat-msg ${role}`;
+  div.textContent = text;
+  chatThread.appendChild(div);
+  div.scrollIntoView({ block: "nearest" });
+  return div;
+}
+
+function resetChat() {
+  chatHistory = [];
+  chatPageUrl = "";
+  chatThread.innerHTML = "";
+  chatThread.classList.add("hidden");
+  clearChatBtn.classList.add("hidden");
+  aiExportActions.classList.add("hidden");
+  aiResponse.classList.add("hidden");
+}
+
+clearChatBtn?.addEventListener("click", resetChat);
+
+aiQuestion?.addEventListener("keydown", (e) => {
+  if (e.key === "Enter" && !e.shiftKey) {
+    e.preventDefault();
+    if (!aiAskBtn.disabled) aiAskBtn.click();
+  }
+});
+
 aiAskBtn.addEventListener("click", async () => {
   const question = aiQuestion.value.trim();
   if (!question) return;
 
   aiAskBtn.disabled = true;
-  aiResponse.classList.remove("hidden");
+  aiQuestion.value = "";
   aiExportActions.classList.add("hidden");
-  aiResponse.textContent = "Reading page & asking AI...";
+  aiResponse.classList.add("hidden");
 
   try {
     const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-    const pageContextRes = await chrome.tabs.sendMessage(tab.id, { type: "EXTRACT_PAGE_CONTEXT" });
+    if (chatPageUrl && tab?.url && tab.url !== chatPageUrl) {
+      resetChat();
+    }
+    chatPageUrl = tab?.url || "";
+
+    appendChatBubble("user", question);
+    const thinkingBubble = appendChatBubble("assistant", "Reading page & thinking...");
+
+    const pageContextRes = await getPageContext(tab);
     const pageContext = `Title: ${pageContextRes?.title || ""}\nURL: ${pageContextRes?.url || ""}\n\n${pageContextRes?.text || ""}`;
 
     let finalAnswer = "";
     if (agentRoleSelect.value === "__TEAM__" && mountedContext?.roles?.length >= 2) {
-      let handoff = "";
-      for (let i = 0; i < mountedContext.roles.length; i += 1) {
-        const role = mountedContext.roles[i];
-        aiResponse.textContent = `Running ${role.name} (${i + 1}/${mountedContext.roles.length})...`;
-        const stepQuestion = handoff
-          ? `${question}\n\nPrevious agent output:\n${handoff}`
-          : question;
+      if (mountedContext.bundleType === "everyday") {
+        // Fast single-pass team synthesis (<10s target)
+        thinkingBubble.textContent = "Fast Mode: Combining your Everyday helpers for a quick answer...";
+        const roleHints = mountedContext.roles
+          .map((r) => `- ${r.name}: ${(r.instructions || "").replace(/\s+/g, " ").trim()}`)
+          .join("\n");
         const reply = await chrome.runtime.sendMessage({
           type: "ASK_AI",
-          question: stepQuestion,
+          question: `${question}\n\nRespond concisely, covering only the relevant perspectives from:\n${roleHints}`,
           pageContext,
-          systemPrompt: buildSystemPrompt(role.name)
+          history: chatHistory,
+          maxTokens: 700,
+          systemPrompt: buildSystemPrompt()
         });
-        if (!reply?.ok) throw new Error(reply?.error || `Agent ${role.name} failed.`);
-        handoff = reply.answer;
+        if (!reply?.ok) throw new Error(reply?.error || "Fast team pass failed.");
+        finalAnswer = reply.answer;
+      } else {
+        // Thorough multi-agent Business Team mode (quality over speed)
+        thinkingBubble.textContent =
+          "Your Business team is carefully reviewing this page to give you the best-quality answer (this may take 1–2 minutes)...";
+        const chosenRoles = await selectRelevantRoles(question, pageContext, mountedContext.roles);
+        const skipped = mountedContext.roles
+          .filter((r) => !chosenRoles.includes(r))
+          .map((r) => r.name);
+        const planNote = `Team Plan: ${chosenRoles.map((r) => r.name).join(" → ")}${skipped.length ? ` (skipped ${skipped.join(", ")})` : ""}`;
+
+        let handoff = "";
+        for (let i = 0; i < chosenRoles.length; i += 1) {
+          const role = chosenRoles[i];
+          thinkingBubble.textContent =
+            `Your Business team is working for the best-quality answer (1–2 min)...\n${planNote}\nRunning ${role.name} (${i + 1}/${chosenRoles.length})...`;
+          const stepQuestion = handoff
+            ? `${question}\n\nPrevious agent output:\n${handoff}`
+            : question;
+          const reply = await chrome.runtime.sendMessage({
+            type: "ASK_AI",
+            question: stepQuestion,
+            pageContext,
+            history: chatHistory,
+            maxTokens: 4096,
+            systemPrompt: buildSystemPrompt(role.name)
+          });
+          if (!reply?.ok) throw new Error(reply?.error || `Agent ${role.name} failed.`);
+          handoff = reply.answer;
+        }
+        finalAnswer = `${planNote}\n\n${handoff}`;
       }
-      finalAnswer = handoff;
     } else {
       const reply = await chrome.runtime.sendMessage({
         type: "ASK_AI",
         question,
         pageContext,
+        history: chatHistory,
         systemPrompt: buildSystemPrompt()
       });
       if (!reply?.ok) throw new Error(reply?.error || "Unknown error");
       finalAnswer = reply.answer;
     }
 
-    aiResponse.textContent = finalAnswer;
+    thinkingBubble.textContent = finalAnswer;
+    chatHistory.push({ role: "user", content: question });
+    chatHistory.push({ role: "assistant", content: finalAnswer });
+    if (chatHistory.length > 6) {
+      chatHistory = chatHistory.slice(-6);
+    }
+
     lastExportData = {
-      title: pageContextRes?.title || "PageLens AI Output",
+      title: pageContextRes?.title || "CyphAI Output",
       url: pageContextRes?.url || "",
       question,
       answer: finalAnswer
     };
     aiExportActions.classList.remove("hidden");
   } catch (err) {
-    aiResponse.textContent = `Error: ${err.message}`;
+    const errBubble = chatThread.lastElementChild;
+    if (errBubble?.classList.contains("assistant")) {
+      errBubble.textContent = `Error: ${err.message}`;
+    } else {
+      appendChatBubble("assistant", `Error: ${err.message}`);
+    }
   } finally {
     aiAskBtn.disabled = false;
+    aiQuestion.focus();
   }
 });
 
@@ -710,7 +887,7 @@ exportWordBtn?.addEventListener("click", () => {
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
-  a.download = "PageLens-Output.doc";
+  a.download = "CyphAI-Output.doc";
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 2000);
 });

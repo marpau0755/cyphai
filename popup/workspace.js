@@ -125,12 +125,14 @@
     const memoryRaw = await readTextFile(handle, "memory.md");
     const rules = await readRulesFolder(handle);
     const parsed = parseAgentsMd(agentsRaw);
+    const isEverydayBundle = /Everyday Bundle/i.test(agentsRaw || "");
 
     return {
       mounted: true,
       needsPermission: false,
       folderName: handle.name,
       hasAgentsMd: Boolean(agentsRaw),
+      bundleType: isEverydayBundle ? "everyday" : "business",
       globalInstructions: parsed.globalInstructions,
       roles: parsed.roles,
       rules,
@@ -166,7 +168,7 @@
     const existing = (await readTextFile(handle, "memory.md")) || "";
     const fh = await handle.getFileHandle("memory.md", { create: true });
     const writable = await fh.createWritable();
-    const prefix = existing ? `${existing.trimEnd()}\n\n` : "# PageLens Context Memory\n\n";
+    const prefix = existing ? `${existing.trimEnd()}\n\n` : "# CyphAI Context Memory\n\n";
     await writable.write(`${prefix}${entryText.trim()}\n`);
     await writable.close();
   }
@@ -184,24 +186,14 @@
     }
   }
 
-  async function createStarterTemplates() {
-    const handle = await loadHandle();
-    if (!handle) throw new Error("Mount a folder first.");
+  async function createStarterTemplates(bundle = "everyday", { overwriteAgents = false } = {}) {
+    const handle = await ensureWriteHandle();
 
-    let perm = await handle.queryPermission({ mode: "readwrite" });
-    if (perm !== "granted") {
-      perm = await handle.requestPermission({ mode: "readwrite" });
-    }
-    if (perm !== "granted") {
-      throw new Error("Write permission denied for mounted folder.");
-    }
-
-    const starterAgents = `# PageLens AI Team (AGENTS.md)
+    const everydayAgents = `# CyphAI Team — Everyday Bundle (AGENTS.md)
 
 Welcome! This file defines your custom AI helpers.
-- Any heading starting with \`## @Name\` becomes a selectable role in PageLens.
-- Choose **Run Team Pipeline** in PageLens to have them work one after another automatically.
-- Feel free to edit these instructions in Notepad or VS Code and click **Reload Rules**.
+- Any heading starting with \`## @Name\` becomes a selectable role in CyphAI.
+- Choose **Run Team Pipeline** in CyphAI to have the Project Manager/Coordinator pick only the relevant helpers for your question and run them in order.
 
 ## @Reader Plain-English Summarizer
 Explain what this page is about in 5 short, easy-to-read bullet points using everyday language.
@@ -216,9 +208,32 @@ Check the page for hidden fees, auto-renewals, urgent pressure tactics, missing 
 Combine the findings into a clear, well-organized report with a title, key takeaways, and recommended next steps—ready to export to Word, PDF, or GitHub.
 `;
 
+    const businessAgents = `# CyphAI Team — Business / Project Bundle (AGENTS.md)
+
+Lightweight project roles designed for single-page specs, tickets, ledgers, and web apps.
+- Choose **Run Team Pipeline** and CyphAI will automatically engage only the roles needed for your prompt (e.g. skipping @UIUX on financial/data queries).
+
+## @ProjectManager Coordinator & Action Tracker
+Identify the goal, key tasks, owners, deadlines, risks, and next steps from the page. Keep scope focused and practical.
+
+## @ProductOwner User Stories & Acceptance Criteria
+Turn the page content or feature request into clear user stories ("As a user, I want...") with testable acceptance criteria.
+
+## @QA Test Cases & Verification
+Write practical test cases, edge cases, and verification checks based strictly on what is shown on the page (confirming exact titles, amounts, or behaviors).
+
+## @UIUX Usability & Clarity Reviewer
+Review the page's layout, wording, navigation labels, and user flow for friction, confusing copy, or accessibility gaps.
+
+## @Writer Deliverable Formatter
+Organize the final findings into a clean executive summary or project deliverable ready for Word, PDF, or GitHub export.
+`;
+
+    const starterAgents = bundle === "business" ? businessAgents : everydayAgents;
+
     const starterRule = `# General Rules (rules/general.md)
 
-Every file inside the \`rules/\` folder is automatically included as ground rules for PageLens.
+Every file inside the \`rules/\` folder is automatically included as ground rules for CyphAI.
 
 - Be 100% honest: never invent facts, numbers, dates, or quotes that are not on the page.
 - Write in plain, everyday English—avoid technical jargon unless asked.
@@ -231,20 +246,75 @@ Every file inside the \`rules/\` folder is automatically included as ground rule
 - Never repeat sensitive data like full account numbers, passwords, or SSNs in summaries—refer to them generically (e.g. "your checking account").
 `;
 
-    const starterMemory = `# PageLens Context Memory
+    const starterMemory = `# CyphAI Context Memory
 
-When you click "Save to memory.md" after an AI answer, it gets saved here so PageLens can remember it across tabs.
+When you click "Save to memory.md" after an AI answer, it gets saved here so CyphAI can remember it across tabs.
 `;
 
     let createdCount = 0;
-    if (await writeFileIfMissing(handle, "AGENTS.md", starterAgents)) createdCount += 1;
+    if (overwriteAgents) {
+      const fh = await handle.getFileHandle("AGENTS.md", { create: true });
+      const writable = await fh.createWritable();
+      await writable.write(starterAgents);
+      await writable.close();
+      createdCount += 1;
+    } else if (await writeFileIfMissing(handle, "AGENTS.md", starterAgents)) {
+      createdCount += 1;
+    }
     if (await writeFileIfMissing(handle, "memory.md", starterMemory)) createdCount += 1;
 
     const rulesDir = await handle.getDirectoryHandle("rules", { create: true });
     if (await writeFileIfMissing(rulesDir, "general.md", starterRule)) createdCount += 1;
     if (await writeFileIfMissing(rulesDir, "privacy-and-tone.md", starterPrivacyRule)) createdCount += 1;
 
-    return { createdCount };
+    return { createdCount, bundle };
+  }
+
+  async function ensureWriteHandle() {
+    const handle = await loadHandle();
+    if (!handle) throw new Error("Mount a context folder first.");
+    let perm = await handle.queryPermission({ mode: "readwrite" });
+    if (perm !== "granted") {
+      perm = await handle.requestPermission({ mode: "readwrite" });
+    }
+    if (perm !== "granted") {
+      throw new Error("Write permission denied for mounted folder.");
+    }
+    return handle;
+  }
+
+  async function saveRuleFile(ruleName, content) {
+    const handle = await ensureWriteHandle();
+    const rulesDir = await handle.getDirectoryHandle("rules", { create: true });
+    const slug = (ruleName || "custom-rule")
+      .toLowerCase()
+      .replace(/\.md$/i, "")
+      .replace(/[^a-z0-9_-]+/g, "-")
+      .replace(/^-+|-+$/g, "") || "custom-rule";
+    const filename = `${slug}.md`;
+    const body = `# ${ruleName.trim() || slug}\n\n${(content || "").trim()}\n`;
+
+    const fh = await rulesDir.getFileHandle(filename, { create: true });
+    const writable = await fh.createWritable();
+    await writable.write(body);
+    await writable.close();
+    return { filename };
+  }
+
+  async function addAgentRole(roleName, subtitle, instructions) {
+    const handle = await ensureWriteHandle();
+    const cleanName = `@${String(roleName || "CustomAgent")
+      .replace(/^@+/, "")
+      .replace(/[^A-Za-z0-9_-]+/g, "") || "CustomAgent"}`;
+    const cleanSub = (subtitle || "").trim();
+    const header = cleanSub ? `## ${cleanName} ${cleanSub}` : `## ${cleanName}`;
+
+    const existing = (await readTextFile(handle, "AGENTS.md")) || "# CyphAI Team (AGENTS.md)\n\n";
+    const fh = await handle.getFileHandle("AGENTS.md", { create: true });
+    const writable = await fh.createWritable();
+    await writable.write(`${existing.trimEnd()}\n\n${header}\n${(instructions || "").trim()}\n`);
+    await writable.close();
+    return { roleName: cleanName };
   }
 
   window.PageLensWorkspace = {
@@ -252,6 +322,8 @@ When you click "Save to memory.md" after an AI answer, it gets saved here so Pag
     readMountedContext,
     clearHandle,
     appendToMemory,
-    createStarterTemplates
+    createStarterTemplates,
+    saveRuleFile,
+    addAgentRole
   };
 })();

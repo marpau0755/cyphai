@@ -168,6 +168,35 @@ textarea {
   background: var(--sec-hover);
 }
 
+.ws-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  background: var(--input-bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font-size: 12px;
+}
+
+.ws-list h3 {
+  margin: 0 0 4px;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+
+.ws-item {
+  padding: 4px 0;
+  border-bottom: 1px solid var(--border);
+  line-height: 1.4;
+}
+
+.ws-item:last-child {
+  border-bottom: 0;
+}
+
 .cta-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));

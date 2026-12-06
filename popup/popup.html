@@ -3,18 +3,18 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PageLens</title>
+  <title>CyphAI</title>
   <link rel="stylesheet" href="popup.css" />
 </head>
 <body>
   <div class="container">
     <header class="header">
       <div class="header-actions">
-        <label class="switch" title="Enable PageLens">
+        <label class="switch" title="Enable CyphAI">
           <input type="checkbox" id="master-toggle" />
           <span class="slider"></span>
         </label>
-        <button id="open-about" class="icon-btn help-circle" title="About PageLens">?</button>
+        <button id="open-about" class="icon-btn help-circle" title="About CyphAI">?</button>
         <button id="open-options" class="icon-btn" title="Settings">⚙️</button>
       </div>
     </header>
@@ -79,14 +79,14 @@
       <h2>Context Folder (AGENTS.md &amp; rules/)</h2>
       <div id="workspace-status" class="muted">No folder mounted (optional for power users).</div>
       <div id="workspace-suggest" class="muted">
-        Suggested folder: <code id="suggest-path">C:\Workspace\PageLens</code>
+        Suggested folder: <code id="suggest-path">C:\Workspace\CyphAI</code>
         <details class="how-to">
           <summary>How do I create it?</summary>
           <ol>
             <li>Click <strong>Mount Folder</strong>.</li>
             <li id="suggest-step-nav">In the window that opens, go to <code>C:\</code>, click <strong>New folder</strong>, and name it <code>Workspace</code>.</li>
-            <li id="suggest-step-sub">Open <code>Workspace</code>, click <strong>New folder</strong> again, and name it <code>PageLens</code>.</li>
-            <li>Select <code>PageLens</code> and click <strong>Select Folder</strong>, then allow access.</li>
+            <li id="suggest-step-sub">Open <code>Workspace</code>, click <strong>New folder</strong> again, and name it <code>CyphAI</code>.</li>
+            <li>Select <code>CyphAI</code> and click <strong>Select Folder</strong>, then allow access.</li>
             <li>Back here, click <strong>Create Starter Files</strong>.</li>
           </ol>
           <div class="muted">Or copy a command and paste it into a terminal first:</div>
@@ -97,8 +97,14 @@
       <div class="export-row">
         <button id="mount-folder-btn" type="button" class="secondary-btn">Mount Folder</button>
         <button id="reload-workspace-btn" type="button" class="secondary-btn hidden">Reload Rules</button>
-        <button id="create-templates-btn" type="button" class="secondary-btn hidden">Create Starter Files</button>
         <button id="unmount-folder-btn" type="button" class="secondary-btn hidden">Unmount</button>
+      </div>
+      <div id="starter-bundle-row" class="export-row hidden">
+        <select id="starter-bundle-select" style="flex:1;" title="Choose a starter agent bundle">
+          <option value="everyday" title="Fast (<10s): @Reader, @FactFinder, @SafetyCheck, @Writer">Personal (Fast)</option>
+          <option value="business" title="Thorough (1-2 min): @ProjectManager, @ProductOwner, @QA, @UIUX, @Writer">Business (Thorough)</option>
+        </select>
+        <button id="create-templates-btn" type="button" class="secondary-btn" style="flex:0 0 auto;">Create Starter Files</button>
       </div>
       <div id="agent-role-wrap" class="hidden" style="margin-top:8px;">
         <select id="agent-role-select" title="Choose which AI helper answers your question">
@@ -109,9 +115,13 @@
     </section>
 
     <section class="card">
-      <h2>Ask AI About This Page</h2>
-      <textarea id="ai-question" rows="2" placeholder="Summarize this page or ask a question..."></textarea>
-      <button id="ai-ask" class="primary-btn">Ask Page AI</button>
+      <div class="chat-header">
+        <h2>Ask AI About This Page</h2>
+        <button id="clear-chat-btn" type="button" class="link-btn hidden">New Chat</button>
+      </div>
+      <div id="chat-thread" class="chat-thread hidden"></div>
+      <textarea id="ai-question" rows="2" placeholder="Ask a question or follow-up (Enter to send)..."></textarea>
+      <button id="ai-ask" class="primary-btn">Send</button>
       <div id="ai-response" class="ai-response hidden"></div>
       <div id="ai-export-actions" class="export-row hidden">
         <button id="export-word-btn" type="button" class="secondary-btn">Export Word (.doc)</button>

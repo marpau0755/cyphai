@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CyphAI — Free, Unlimited, 100% Local Browser AI Chat Bot</title>
+  <meta name="description" content="CyphAI is a free, open-source Manifest V3 browser extension that runs local LLMs directly in Chrome and Edge via WebGPU or Ollama. Zero tokens, zero cloud tracking, plus AGENTS.md workflows and Word/PDF/GitHub export." />
+  <meta name="keywords" content="CyphAI, local LLM browser extension, WebGPU AI chat, free AI Chrome extension, private browser chatbot, Ollama browser extension, AGENTS.md" />
+  <meta property="og:title" content="CyphAI — Free, Unlimited, 100% Local Browser AI Chat Bot" />
+  <meta property="og:description" content="Chat with any webpage, banking ledger, or document 100% locally in your browser. No API keys, no subscriptions, no data leaving your machine." />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="logo.png" />
+  <link rel="icon" type="image/png" href="logo.png" />
+  <link rel="stylesheet" href="styles.css" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "CyphAI - Browser Chat Bot",
+    "applicationCategory": "BrowserApplication",
+    "operatingSystem": "Windows, macOS, Linux",
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    },
+    "description": "Free, open-source browser extension for unlimited local LLM chat via WebGPU or Ollama with mounted AGENTS.md and rules/ context."
+  }
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav">
+      <div class="brand">
+        <img src="logo.png" alt="CyphAI Logo" width="32" height="32" />
+        <span>CyphAI</span>
+      </div>
+      <nav class="nav-links">
+        <a href="#features">Features</a>
+        <a href="#privacy">Privacy</a>
+        <a href="#power-users">Teams &amp; Rules</a>
+        <a href="#install" class="btn btn-sm">Install Free</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero container">
+      <div class="pill">Open Source • MIT License • Zero Telemetry</div>
+      <h1>Free, Unlimited AI Chat Right Inside Your Browser.</h1>
+      <p class="subtitle">
+        CyphAI runs a local Large Language Model directly on your device using WebGPU—or connects to your own Ollama server. Summarize articles, audit banking ledgers, and export Word or PDF reports with <strong>zero bytes leaving your computer</strong>.
+      </p>
+      <div class="cta-row">
+        <a href="#install" class="btn btn-primary">Get CyphAI on GitHub</a>
+        <a href="#features" class="btn btn-secondary">See How It Works</a>
+      </div>
+    </section>
+
+    <section id="features" class="container section">
+      <h2>Built for Everyday Users &amp; Power Users</h2>
+      <div class="grid">
+        <article class="card">
+          <h3>One-Click In-Browser WebGPU</h3>
+          <p>No terminal, Python, or external apps required. Click <strong>Load Local AI</strong> once to cache Llama 3.2 (1B or 3B) or SmolLM2 directly in Chrome or Edge.</p>
+        </article>
+        <article class="card">
+          <h3>No Tokens, Always Free</h3>
+          <p>No subscriptions, no per-token billing, and no usage caps. Once cached, ask unlimited follow-up questions in a multi-turn Side Panel chat—even offline.</p>
+        </article>
+        <article class="card">
+          <h3>1-Click Word, PDF &amp; GitHub Export</h3>
+          <p>Turn any AI summary, QA checklist, or financial breakdown into a formatted Word (<code>.doc</code>) file, multi-page PDF, or timestamped GitHub Markdown backup.</p>
+        </article>
+        <article class="card">
+          <h3>Ollama, LAN &amp; BYOK Ready</h3>
+          <p>Want larger models? Switch to Local Ollama, a GPU box on your home network, or any OpenAI-compatible API key in Settings anytime.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="privacy" class="container section highlight">
+      <h2>Your Data Never Leaves Your Machine</h2>
+      <p>
+        Log into your online banking ledger, medical portal, or private email and ask CyphAI to summarize transactions or spot red flags. With In-Browser WebGPU or Local Ollama, every prompt is processed locally on your own hardware—no third-party cloud sees your tabs.
+      </p>
+    </section>
+
+    <section id="power-users" class="container section">
+      <h2>Mount Your Own <code>AGENTS.md</code> &amp; <code>rules/</code> Folder</h2>
+      <div class="grid two-col">
+        <article class="card">
+          <h3>Everyday Bundle (Fast Mode)</h3>
+          <p>Quick, under-10-second answers combining <code>@Reader</code>, <code>@FactFinder</code>, <code>@SafetyCheck</code>, and <code>@Writer</code> for daily browsing.</p>
+        </article>
+        <article class="card">
+          <h3>Business &amp; Project Bundle (Thorough Mode)</h3>
+          <p><code>@ProjectManager</code> automatically picks only the relevant specialists (<code>@ProductOwner</code>, <code>@QA</code>, <code>@UIUX</code>, <code>@Writer</code>) for deeper specs, test plans, and reviews.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="install" class="container section">
+      <h2>Install in 60 Seconds (Chrome &amp; Edge)</h2>
+      <ol class="steps">
+        <li>Download or clone the repository from <a href="https://github.com/marpau0755/cyphai" target="_blank" rel="noopener noreferrer">GitHub</a>.</li>
+        <li>Open <code>chrome://extensions</code> (or <code>edge://extensions</code>) and enable <strong>Developer mode</strong>.</li>
+        <li>Click <strong>Load unpacked</strong> and select the downloaded folder.</li>
+        <li>Click the <strong>CyphAI</strong> magnifying-glass icon in your toolbar to open the right-side panel and load your local model.</li>
+      </ol>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>CyphAI — Open-source under the MIT License. Zero tracking, zero telemetry.</p>
+    </div>
+  </footer>
+</body>
+</html>
