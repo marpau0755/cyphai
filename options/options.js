@@ -111,18 +111,37 @@ aiModeEl.addEventListener("change", () => {
   el?.addEventListener("input", syncAiEngineAlert);
 });
 
+webgpuModelEl?.addEventListener("change", syncAiEngineAlert);
+
 async function syncAiEngineAlert() {
   const mode = aiModeEl.value;
   let loaded = false;
   if (mode === "webgpu") {
+    let status = null;
     try {
-      const status = await chrome.runtime.sendMessage({ type: "WEBGPU_STATUS" });
+      status = await chrome.runtime.sendMessage({ type: "WEBGPU_STATUS" });
       loaded = Boolean(status?.loaded);
     } catch {
       loaded = false;
     }
+    if (loaded) {
+      unloadBtn?.classList.remove("hidden");
+      if (status?.modelId && status.modelId !== webgpuModelEl.value) {
+        testBtn.textContent = "Switch Model";
+        testBtn.classList.remove("hidden");
+      } else {
+        testBtn.classList.add("hidden");
+      }
+    } else {
+      unloadBtn?.classList.add("hidden");
+      testBtn.textContent = "Load / Test Model";
+      testBtn.classList.remove("hidden");
+    }
   } else {
     loaded = Boolean(aiEndpointEl.value.trim()) && (mode !== "openai" || Boolean(aiKeyEl.value.trim()));
+    unloadBtn?.classList.add("hidden");
+    testBtn.textContent = "Test Connection";
+    testBtn.classList.remove("hidden");
   }
   aiEngineCard?.classList.toggle("card-alert-red", !loaded);
 }
