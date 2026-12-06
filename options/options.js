@@ -75,6 +75,38 @@ const updateThreatBtn = document.getElementById("update-threat-btn");
 const threatStatusEl = document.getElementById("threat-status");
 const adCtaGridEl = document.getElementById("ad-cta-grid");
 const blockedKeywordsEl = document.getElementById("blocked-keywords");
+const addRecommendedKeywordsBtn = document.getElementById("add-recommended-keywords-btn");
+const blockedKeywordChips = document.querySelectorAll("#blocked-keyword-examples .example-chip[data-kw]");
+
+function appendBlockedKeywords(list) {
+  const existing = blockedKeywordsEl.value
+    .split("\n")
+    .map((l) => l.trim())
+    .filter(Boolean);
+  const existingSet = new Set(existing.map((l) => l.toLowerCase()));
+  let added = false;
+  list.forEach((kw) => {
+    if (kw && !existingSet.has(kw.toLowerCase())) {
+      existing.push(kw);
+      existingSet.add(kw.toLowerCase());
+      added = true;
+    }
+  });
+  if (added) {
+    blockedKeywordsEl.value = existing.join("\n");
+    markDirty();
+  }
+}
+
+addRecommendedKeywordsBtn?.addEventListener("click", () => {
+  appendBlockedKeywords(["sponsored", "promoted", "paid partnership", "clickbait", "crypto giveaway"]);
+});
+
+blockedKeywordChips.forEach((chip) => {
+  chip.addEventListener("click", () => {
+    appendBlockedKeywords([chip.dataset.kw]);
+  });
+});
 const saveBtn = document.getElementById("save-btn");
 const statusEl = document.getElementById("status");
 
