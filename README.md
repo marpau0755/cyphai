@@ -79,6 +79,7 @@ Click the **CyphAI** toolbar icon to open the full-height right Side Panel:
   - **OpenPhish** (Community Phishing Feed)
   - **StevenBlack** (Unified Adware & Malware)
 - **Built-in Tamper Protection:** Feeds are validated for plain-text MIME types, capped at 10 MB / 50,000 strict DNS hostnames, and filtered against a hardcoded safe-domain allowlist (`google.com`, `gmail.com`, `paypal.com`, major banks, etc.) so a corrupt feed can never block legitimate sites.
+  - **Not Antivirus Software:** CyphAI is not antivirus software or a replacement for endpoint security, and does not claim or guarantee it can stop all malware, phishing, or malicious content from being accessed or exploited in your browser.
 
 ### 3. Ad Action Button Toggles (Social Feeds)
 - Choose which social ad CTA labels (`Learn more`, `Sign up`, `See details`, `Shop now`, etc.) should trigger ad hiding. Uncheck any action button you still want to see.
@@ -103,6 +104,8 @@ Open `demo/test-page.html` in your browser (with **Allow access to file URLs** e
 ## Privacy & Open-Source Note
 
 - **Zero Telemetry:** CyphAI has no analytics, no tracking, and no backend servers.
+- **Hardware & Power-User Disclaimer:** Local WebGPU inference runs directly on your device's GPU/memory. Everyday users should stick with the default `Llama 3.2 1B` model. Larger models (`1.7B` / `3B`), Mounted Context multi-agent pipelines, and Remote MCP tools are optional, intended for experienced users with capable hardware, and used at your own discretion and risk. Maintainers and open-source contributors are held harmless under the [MIT License](LICENSE) ("AS IS", without warranty of any kind).
+- **Privacy & Terms:** See [docs/privacy.html](docs/privacy.html) and [docs/terms.html](docs/terms.html).
 - **Hardware & Power-User Disclaimer:** Local WebGPU inference runs directly on your device's GPU/memory. Everyday users should stick with the default `Llama 3.2 1B` model. Larger models (`1.7B` / `3B`), Mounted Context multi-agent pipelines, and Remote MCP tools are optional, intended for experienced users with capable hardware, and used at your own discretion and risk. Maintainers and open-source contributors are held harmless under the [MIT License](LICENSE) ("AS IS", without warranty of any kind).
 - **Privacy & Terms:** See [docs/privacy.html](docs/privacy.html) and [docs/terms.html](docs/terms.html).
 - **Evolving Sites:** Social platforms (like Facebook) frequently change DOM class names and rendering patterns. Contributions and selector updates via pull requests are welcome.
