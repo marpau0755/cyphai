@@ -7,11 +7,27 @@
   <link rel="stylesheet" href="options.css" />
 </head>
 <body>
-  <main class="container">
-    <h1>CyphAI Settings</h1>
+  <div class="layout">
+    <aside class="sidebar-nav" aria-label="Settings navigation">
+      <div class="sidebar-title">CyphAI Settings</div>
+      <nav>
+        <a href="#appearance">Appearance</a>
+        <a href="#content-shield">Content &amp; Scam Shield</a>
+        <a href="#ai-engine">AI Engine Mode</a>
+        <a href="#agents-rules">Agents &amp; Rules</a>
+        <a href="#github-backup">GitHub Backup</a>
+        <a href="#ai-filter">AI Feed Filter</a>
+        <a href="#threat-list">Threat List</a>
+        <a href="#ad-cta">Ad Action Buttons</a>
+        <a href="#blocked-keywords-card">Blocked Keywords</a>
+      </nav>
+    </aside>
 
-    <section class="card">
-      <h2>Appearance</h2>
+    <main class="container">
+      <h1>CyphAI Settings</h1>
+
+      <section id="appearance" class="card">
+        <h2>Appearance</h2>
       <label>
         Theme
         <select id="theme-select">
@@ -22,7 +38,34 @@
       </label>
     </section>
 
-    <section class="card">
+    <section id="content-shield" class="card">
+      <h2>Content &amp; Scam Shield</h2>
+      <p class="hint">Toggle page filtering and scam protection features on or off.</p>
+      <div class="toggle-list">
+        <label class="toggle-row">
+          <span>Enable CyphAI on Web Pages</span>
+          <input type="checkbox" id="opt-enabled" />
+        </label>
+        <label class="toggle-row">
+          <span>🛡️ Scam Shield (Fraud &amp; Scareware)</span>
+          <input type="checkbox" id="opt-filter-scam" />
+        </label>
+        <label class="toggle-row">
+          <span>Hide Ads &amp; Sponsored</span>
+          <input type="checkbox" id="opt-filter-ads" />
+        </label>
+        <label class="toggle-row">
+          <span>Blur Mature / Sensitive</span>
+          <input type="checkbox" id="opt-filter-mature" />
+        </label>
+        <label class="toggle-row">
+          <span>Hide Sidebars &amp; Clutter</span>
+          <input type="checkbox" id="opt-filter-clutter" />
+        </label>
+      </div>
+    </section>
+
+    <section id="ai-engine" class="card">
       <h2>AI Engine Mode</h2>
       <p class="hint">
         Choose zero-install In-Browser WebGPU (free, private, runs on your GPU) or point to Local Ollama / a Linux box / any OpenAI-compatible API.
@@ -79,7 +122,7 @@
       </div>
     </section>
 
-    <section class="card">
+    <section id="agents-rules" class="card">
       <h2>Agents &amp; Rules (Mounted Context Folder)</h2>
       <p class="hint">Add new agent roles to <code>AGENTS.md</code> or rule files to <code>rules/</code> in your mounted folder.</p>
       <div id="opt-ws-status" class="hint" style="margin-bottom:4px;">Checking mounted folder...</div>
@@ -112,7 +155,7 @@
       </div>
     </section>
 
-    <section class="card">
+    <section id="github-backup" class="card">
       <h2>GitHub Cloud Backup / Deploy (Optional)</h2>
       <p class="hint">Push AI reports, summaries, or notes straight to a GitHub repository as Markdown files for free cloud backup.</p>
       <label>
@@ -133,14 +176,13 @@
       </label>
     </section>
 
-    <!-- DOM cleanup & Threat List settings hidden for now (code preserved in options.js & content.js) -->
-    <section class="card hidden">
+    <section id="ai-filter" class="card">
       <h2>Default AI Feed Filter Rule</h2>
       <p class="hint">Plain-English rule used when you click "Apply AI Filter to Page" in the popup.</p>
       <input type="text" id="ai-filter-rule" placeholder="e.g. hide clickbait, crypto spam, or rage-bait" />
     </section>
 
-    <section class="card hidden">
+    <section id="threat-list" class="card">
       <h2>Local Malware &amp; Phishing Threat List</h2>
       <p class="hint">
         Checks clicked links locally (zero browsing history sent). Feeds are strictly validated for plain-text hostnames and checked against a built-in safe-domain allowlist so corrupt feeds cannot block major sites.
@@ -159,13 +201,13 @@
       </div>
     </section>
 
-    <section class="card hidden">
+    <section id="ad-cta" class="card">
       <h2>Ad Action Button Toggles (Social Feeds)</h2>
       <p class="hint">Hide sponsored/ad posts featuring these action buttons (uncheck any you still want to see).</p>
       <div id="ad-cta-grid" class="cta-grid"></div>
     </section>
 
-    <section class="card hidden">
+    <section id="blocked-keywords-card" class="card">
       <h2>Blocked Keywords</h2>
       <p class="hint">One keyword or phrase per line. Matching feed items/articles will be hidden instantly.</p>
       <textarea id="blocked-keywords" rows="5" placeholder="sponsored&#10;clickbait"></textarea>
@@ -176,6 +218,7 @@
       <span id="status" class="status"></span>
     </div>
   </main>
+  </div>
 
   <script src="../popup/workspace.js"></script>
   <script src="options.js"></script>

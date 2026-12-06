@@ -1,4 +1,9 @@
 const themeSelectEl = document.getElementById("theme-select");
+const optEnabledEl = document.getElementById("opt-enabled");
+const optFilterScamEl = document.getElementById("opt-filter-scam");
+const optFilterAdsEl = document.getElementById("opt-filter-ads");
+const optFilterMatureEl = document.getElementById("opt-filter-mature");
+const optFilterClutterEl = document.getElementById("opt-filter-clutter");
 const aiModeEl = document.getElementById("ai-mode");
 const webgpuSection = document.getElementById("webgpu-section");
 const httpSection = document.getElementById("http-section");
@@ -89,6 +94,12 @@ async function load() {
   themeSelectEl.value = theme;
   document.documentElement.dataset.theme = theme;
 
+  optEnabledEl.checked = settings?.enabled !== false;
+  optFilterScamEl.checked = Boolean(settings?.filters?.scamShield);
+  optFilterAdsEl.checked = settings?.filters?.ads !== false;
+  optFilterMatureEl.checked = Boolean(settings?.filters?.mature);
+  optFilterClutterEl.checked = Boolean(settings?.filters?.clutter);
+
   const ai = settings?.ai || {};
   const mode = ai.mode || "webgpu";
 
@@ -152,6 +163,14 @@ saveBtn.addEventListener("click", async () => {
   const next = settings || {};
 
   next.theme = themeSelectEl.value || "auto";
+  next.enabled = optEnabledEl.checked;
+  next.filters = {
+    ...(next.filters || {}),
+    scamShield: optFilterScamEl.checked,
+    ads: optFilterAdsEl.checked,
+    mature: optFilterMatureEl.checked,
+    clutter: optFilterClutterEl.checked
+  };
 
   next.blockedKeywords = blockedKeywordsEl.value
     .split("\n")
