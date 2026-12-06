@@ -32,7 +32,16 @@ const mcpStatusEl = document.getElementById("mcp-status");
 
 const agentsRulesCard = document.getElementById("agents-rules");
 const optWsStatus = document.getElementById("opt-ws-status");
+const optWsSuggest = document.getElementById("opt-ws-suggest");
+const optSuggestPath = document.getElementById("opt-suggest-path");
+const optSuggestStepNav = document.getElementById("opt-suggest-step-nav");
+const optSuggestStepSub = document.getElementById("opt-suggest-step-sub");
+const optCopyMkdirBtn = document.getElementById("opt-copy-mkdir-btn");
+const optCopyMkdirStatus = document.getElementById("opt-copy-mkdir-status");
 const optMountBtn = document.getElementById("opt-mount-btn");
+const optStarterRow = document.getElementById("opt-starter-row");
+const optStarterSelect = document.getElementById("opt-starter-select");
+const optCreateTemplatesBtn = document.getElementById("opt-create-templates-btn");
 const optWsList = document.getElementById("opt-ws-list");
 const optSkillKind = document.getElementById("opt-skill-kind");
 const optSkillName = document.getElementById("opt-skill-name");
@@ -378,6 +387,51 @@ updateThreatBtn.addEventListener("click", async () => {
   }
 });
 
+const optPlatformHint = (navigator.userAgentData?.platform || navigator.platform || navigator.userAgent || "");
+const optIsWin = /Win/i.test(optPlatformHint) || /Windows/i.test(navigator.userAgent);
+const optIsMac = !optIsWin && (/Mac/i.test(optPlatformHint) || /Macintosh/i.test(navigator.userAgent));
+const OPT_FOLDER_GUIDE = optIsWin
+  ? {
+      path: "C:\\Workspace\\CyphAI",
+      command: 'New-Item -ItemType Directory -Force -Path "C:\\Workspace\\CyphAI"',
+      terminal: 'PowerShell (Start menu → type "PowerShell")',
+      navStep: "In the window that opens, go to <code>C:\\</code>, click <strong>New folder</strong>, and name it <code>Workspace</code>.",
+      subStep: "Open <code>Workspace</code>, click <strong>New folder</strong> again, and name it <code>CyphAI</code>."
+    }
+  : {
+      path: "~/Workspace/CyphAI",
+      command: "mkdir -p ~/Workspace/CyphAI",
+      terminal: optIsMac ? "Terminal (Applications → Utilities → Terminal)" : "your terminal",
+      navStep: "In the window that opens, pick your home folder, click <strong>New Folder</strong>, and name it <code>Workspace</code>.",
+      subStep: "Open <code>Workspace</code>, click <strong>New Folder</strong> again, and name it <code>CyphAI</code>."
+    };
+
+if (optSuggestPath) optSuggestPath.textContent = OPT_FOLDER_GUIDE.path;
+if (optSuggestStepNav) optSuggestStepNav.innerHTML = OPT_FOLDER_GUIDE.navStep;
+if (optSuggestStepSub) optSuggestStepSub.innerHTML = OPT_FOLDER_GUIDE.subStep;
+
+optCopyMkdirBtn?.addEventListener("click", async () => {
+  try {
+    await navigator.clipboard.writeText(OPT_FOLDER_GUIDE.command);
+    optCopyMkdirStatus.textContent = `Copied! Open ${OPT_FOLDER_GUIDE.terminal}, paste it, press Enter, then click Mount Context Folder.`;
+  } catch {
+    optCopyMkdirStatus.textContent = `Copy failed. Run this yourself: ${OPT_FOLDER_GUIDE.command}`;
+  }
+});
+
+optCreateTemplatesBtn?.addEventListener("click", async () => {
+  if (!window.PageLensWorkspace) return;
+  optCreateTemplatesBtn.disabled = true;
+  try {
+    await window.PageLensWorkspace.createStarterTemplates(optStarterSelect.value, { overwriteAgents: true });
+    await refreshOptionsWorkspace(false);
+  } catch (err) {
+    optWsStatus.textContent = `Starter files error: ${err.message}`;
+  } finally {
+    optCreateTemplatesBtn.disabled = false;
+  }
+});
+
 async function refreshOptionsWorkspace(requestPermission = false) {
   if (!window.PageLensWorkspace) return;
   try {
@@ -385,16 +439,23 @@ async function refreshOptionsWorkspace(requestPermission = false) {
     if (!ctx?.mounted) {
       optWsStatus.textContent = "No folder mounted yet. Click below to mount one.";
       optMountBtn.textContent = "Mount Context Folder";
+      optWsSuggest?.classList.remove("hidden");
+      optStarterRow?.classList.add("hidden");
       optWsList?.classList.add("hidden");
       agentsRulesCard?.classList.add("card-alert-yellow");
     } else if (ctx.needsPermission) {
       optWsStatus.textContent = `Mounted: ${ctx.folderName} (click below to grant access).`;
       optMountBtn.textContent = "Grant Folder Access";
+      optWsSuggest?.classList.add("hidden");
+      optStarterRow?.classList.add("hidden");
       optWsList?.classList.add("hidden");
       agentsRulesCard?.classList.add("card-alert-yellow");
     } else {
       optWsStatus.textContent = `Mounted: ${ctx.folderName} (${ctx.roles?.length || 0} agent(s), ${ctx.rules?.length || 0} rule(s))`;
       optMountBtn.textContent = "Change Mounted Folder";
+      optWsSuggest?.classList.add("hidden");
+      optStarterRow?.classList.remove("hidden");
+      optCreateTemplatesBtn?.classList.toggle("hidden", Boolean(ctx.hasAgentsMd));
       agentsRulesCard?.classList.remove("card-alert-yellow");
       renderOptionsWorkspaceList(ctx);
     }
