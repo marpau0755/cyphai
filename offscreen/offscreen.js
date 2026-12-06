@@ -15,10 +15,40 @@ function broadcastProgress(payload) {
   });
 }
 
-async function loadModel(modelId) {
+async function ensureWebGpuAdapter() {
   if (!navigator.gpu) {
     throw new Error("WebGPU is not available in this browser/GPU. Switch to Local Ollama in Settings.");
   }
+
+  // Patch requestAdapter once so WebLLM's "high-performance" request falls back
+  // to the default adapter if the discrete-only query returns null.
+  if (!navigator.gpu.__pageLensPatched) {
+    const origRequestAdapter = navigator.gpu.requestAdapter.bind(navigator.gpu);
+    navigator.gpu.requestAdapter = async (options) => {
+      const adapter = await origRequestAdapter(options);
+      if (adapter) return adapter;
+      if (options && options.powerPreference) {
+        const fallback = await origRequestAdapter();
+        if (fallback) return fallback;
+      }
+      return null;
+    };
+    navigator.gpu.__pageLensPatched = true;
+  }
+
+  const adapter =
+    (await navigator.gpu.requestAdapter({ powerPreference: "high-performance" })) ||
+    (await navigator.gpu.requestAdapter());
+
+  if (!adapter) {
+    throw new Error(
+      "Chrome could not open a WebGPU GPU adapter in this session. On dual-GPU Windows PCs, set Chrome to High Performance in Windows Settings → System → Display → Graphics (then restart Chrome), or switch AI Engine Mode to Local Ollama."
+    );
+  }
+}
+
+async function loadModel(modelId) {
+  await ensureWebGpuAdapter();
 
   if (engine && loadedModelId === modelId) {
     return { ok: true, modelId, alreadyLoaded: true };
