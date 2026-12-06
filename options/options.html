@@ -138,8 +138,33 @@
       <h2>Agents &amp; Rules (Mounted Context Folder — Optional)</h2>
       <p class="hint">Optional for power users: mount a local folder to add agent roles to <code>AGENTS.md</code> or rule files to <code>rules/</code>.</p>
       <div id="opt-ws-status" class="hint" style="margin-bottom:4px;">Checking mounted folder...</div>
+      <div id="opt-ws-suggest" class="hint" style="margin-bottom:8px;">
+        Suggested folder: <code id="opt-suggest-path">C:\Workspace\CyphAI</code>
+        <details style="margin-top:6px;">
+          <summary style="cursor:pointer; font-weight:600;">How do I create it?</summary>
+          <ol style="margin:6px 0 8px; padding-left:20px; line-height:1.5;">
+            <li>Click <strong>Mount Context Folder</strong> below.</li>
+            <li id="opt-suggest-step-nav">In the window that opens, go to <code>C:\</code>, click <strong>New folder</strong>, and name it <code>Workspace</code>.</li>
+            <li id="opt-suggest-step-sub">Open <code>Workspace</code>, click <strong>New folder</strong> again, and name it <code>CyphAI</code>.</li>
+            <li>Select <code>CyphAI</code> and click <strong>Select Folder</strong>, then allow access.</li>
+            <li>Back here, click <strong>Create Starter Files</strong> if you want sample agents &amp; rules.</li>
+          </ol>
+          <div class="hint" style="margin-bottom:6px;">Or copy a command and paste it into PowerShell / Terminal first:</div>
+          <div class="actions">
+            <button id="opt-copy-mkdir-btn" class="secondary-btn" type="button">Copy folder command</button>
+            <span id="opt-copy-mkdir-status" class="status"></span>
+          </div>
+        </details>
+      </div>
       <div class="actions">
         <button id="opt-mount-btn" class="secondary-btn" type="button">Mount / Grant Folder Access</button>
+      </div>
+      <div id="opt-starter-row" class="actions hidden">
+        <select id="opt-starter-select" title="Choose a starter agent bundle" style="flex:1;">
+          <option value="everyday">Personal (Fast): @Reader, @FactFinder, @SafetyCheck, @Writer</option>
+          <option value="business">Business (Thorough): @ProjectManager, @ProductOwner, @QA, @UIUX, @Writer</option>
+        </select>
+        <button id="opt-create-templates-btn" class="secondary-btn" type="button">Create Starter Files</button>
       </div>
       <div id="opt-ws-list" class="ws-list hidden"></div>
       <label>
