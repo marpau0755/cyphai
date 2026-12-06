@@ -54,6 +54,21 @@ const optSkillSaveBtn = document.getElementById("opt-skill-save-btn");
 const optSkillStatus = document.getElementById("opt-skill-status");
 
 const aiFilterRuleEl = document.getElementById("ai-filter-rule");
+const aiFilterExamples = document.querySelectorAll("#ai-filter-examples .example-chip");
+
+aiFilterExamples.forEach((chip) => {
+  chip.addEventListener("click", () => {
+    const rule = chip.dataset.rule || "";
+    if (!rule) return;
+    const current = aiFilterRuleEl.value.trim();
+    if (!current) {
+      aiFilterRuleEl.value = rule;
+    } else if (!current.toLowerCase().includes(rule.toLowerCase())) {
+      aiFilterRuleEl.value = `${current}; ${rule}`;
+    }
+    markDirty();
+  });
+});
 const threatSourceEl = document.getElementById("threat-source");
 const threatAutoUpdateEl = document.getElementById("threat-auto-update");
 const updateThreatBtn = document.getElementById("update-threat-btn");

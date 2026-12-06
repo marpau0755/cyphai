@@ -222,8 +222,15 @@
 
     <section id="ai-filter" class="card">
       <h2>Default AI Feed Filter Rule</h2>
-      <p class="hint">Plain-English rule used when you click "Apply AI Filter to Page" in the popup.</p>
+      <p class="hint">Plain-English rule used by your local AI to auto-hide matching feed posts as you scroll (when Content &amp; Scam Shield is ON).</p>
       <input type="text" id="ai-filter-rule" placeholder="e.g. hide clickbait, crypto spam, or rage-bait" />
+      <div class="example-chips" id="ai-filter-examples">
+        <button type="button" class="example-chip" data-rule="clickbait, sensational headlines, or rage-bait">Clickbait &amp; Rage-bait</button>
+        <button type="button" class="example-chip" data-rule="crypto spam, get-rich-quick, or trading hype">Crypto Spam</button>
+        <button type="button" class="example-chip" data-rule="politics, elections, or political arguments">Politics</button>
+        <button type="button" class="example-chip" data-rule="movie, TV, or sports spoilers">Spoilers</button>
+        <button type="button" class="example-chip" data-rule="weight-loss, diet ads, or miracle supplements">Diet / Supplement Ads</button>
+      </div>
     </section>
 
     <section id="threat-list" class="card">

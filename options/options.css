@@ -350,6 +350,27 @@ textarea {
   font-size: 14px;
 }
 
+.example-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.example-chip {
+  background: var(--sec-bg);
+  color: var(--sec-text);
+  border: 1px solid var(--sec-border);
+  border-radius: 999px;
+  padding: 5px 10px;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.example-chip:hover {
+  background: var(--sec-hover);
+}
+
 .sub-panel {
   display: flex;
   flex-direction: column;
