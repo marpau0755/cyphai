@@ -560,10 +560,6 @@ textarea {
   background: #22c55e;
 }
 
-input[type="checkbox"] {
-  accent-color: #22c55e;
-}
-
 .switch input:checked + .slider::before {
   transform: translateX(16px);
 }
