@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Privacy Policy — CyphAI</title>
+  <meta name="description" content="CyphAI Privacy Policy: zero telemetry, zero tracking, zero backend servers. All local AI chat and settings stay on your device." />
+  <link rel="icon" type="image/png" href="logo.png" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav">
+      <div class="brand">
+        <img src="logo.png" alt="CyphAI Logo" width="32" height="32" />
+        <a href="index.html" style="color:inherit; text-decoration:none;"><span>CyphAI</span></a>
+      </div>
+      <nav class="nav-links">
+        <a href="index.html">Home</a>
+        <a href="terms.html">Terms &amp; Disclaimer</a>
+        <a href="https://github.com/marpau0755/cyphai" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container section" style="max-width:780px;">
+    <h1>Privacy Policy</h1>
+    <p><em>Effective Date: December 6, 2026</em></p>
+
+    <h2>1. Zero Telemetry &amp; No Backend Servers</h2>
+    <p>CyphAI is a 100% client-side, open-source browser extension. CyphAI does <strong>not</strong> operate any backend servers, analytics, crash reporters, cookies, or tracking scripts, and we never collect, sell, or transmit your browsing history or chat conversations.</p>
+
+    <h2>2. Data Stored Locally on Your Device</h2>
+    <ul>
+      <li><strong>Extension Settings:</strong> Stored locally in your browser via <code>chrome.storage.local</code> (theme, filter preferences, blocked keywords, and optional endpoint configuration).</li>
+      <li><strong>In-Browser WebGPU Models:</strong> Downloaded once from public model weights into your browser's local cache so inference runs offline on your own hardware.</li>
+      <li><strong>Optional Mounted Context Folder:</strong> Accessed locally via the browser's File System Access API only for the folder you explicitly select and authorize.</li>
+      <li><strong>Optional Local Threat Lists:</strong> Downloaded into <code>chrome.storage.local</code> so link checks run locally in your browser without sending visited URLs to external services.</li>
+    </ul>
+
+    <h2>3. Optional User-Configured Third-Party Services</h2>
+    <p>If you choose to enable optional power-user features—such as an OpenAI-compatible API key (BYOK), a Remote LAN/Ollama endpoint, GitHub Cloud Backup, or a Remote MCP server URL—requests are sent directly from your browser to the endpoint you configured. Those third-party services are governed by their own privacy policies, not CyphAI.</p>
+
+    <h2>4. Open-Source Transparency</h2>
+    <p>CyphAI's full source code is publicly auditable on <a href="https://github.com/marpau0755/cyphai" target="_blank" rel="noopener noreferrer">GitHub</a> under the MIT License.</p>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>CyphAI — Open-source under the MIT License. <a href="privacy.html">Privacy Policy</a> · <a href="terms.html">Terms &amp; Disclaimer</a></p>
+    </div>
+  </footer>
+</body>
+</html>
