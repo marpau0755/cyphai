@@ -557,7 +557,11 @@ textarea {
 }
 
 .switch input:checked + .slider {
-  background: #38bdf8;
+  background: #22c55e;
+}
+
+input[type="checkbox"] {
+  accent-color: #22c55e;
 }
 
 .switch input:checked + .slider::before {
