@@ -336,9 +336,9 @@
     let best = null;
     while (curr && curr !== document.body && curr.getAttribute("role") !== "main") {
       if (
-        curr.offsetWidth >= 320 &&
+        curr.offsetWidth >= 200 &&
         curr.offsetWidth <= 900 &&
-        curr.offsetHeight >= 120 &&
+        curr.offsetHeight >= 80 &&
         curr.offsetHeight <= 2600
       ) {
         best = curr;
@@ -364,7 +364,7 @@
       .forEach(hideFacebookUnit);
 
     // 2. Visible "Ad" / "Sponsored" header labels (defeats hidden-span letter splitting & ::after)
-    document.querySelectorAll("a, span, h2, h3").forEach((node) => {
+    document.querySelectorAll("a, span, h2, h3, h4, b, strong").forEach((node) => {
       if (node.closest(".pagelens-hidden")) return;
       if (node.children.length > 18) return; // skip huge containers
       const txt = getVisibleText(node);
