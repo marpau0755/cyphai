@@ -23,6 +23,11 @@ const ghRepoEl = document.getElementById("gh-repo");
 const ghBranchEl = document.getElementById("gh-branch");
 const ghFolderEl = document.getElementById("gh-folder");
 const ghTokenEl = document.getElementById("gh-token");
+const mcpEnabledEl = document.getElementById("mcp-enabled");
+const mcpUrlEl = document.getElementById("mcp-url");
+const mcpTokenEl = document.getElementById("mcp-token");
+const mcpTestBtn = document.getElementById("mcp-test-btn");
+const mcpStatusEl = document.getElementById("mcp-status");
 
 const optWsStatus = document.getElementById("opt-ws-status");
 const optMountBtn = document.getElementById("opt-mount-btn");
@@ -127,6 +132,11 @@ async function load() {
   ghFolderEl.value = gh.folder || "reports";
   ghTokenEl.value = gh.token || "";
 
+  const mcp = settings?.mcp || {};
+  mcpEnabledEl.checked = Boolean(mcp.enabled);
+  mcpUrlEl.value = mcp.url || "";
+  mcpTokenEl.value = mcp.token || "";
+
   const activeCtas = new Set(
     (settings?.adCtaKeywords || ALL_CTA_LABELS).map((k) => String(k).trim().toLowerCase())
   );
@@ -208,6 +218,11 @@ async function saveAllSettings() {
     folder: ghFolderEl.value.trim() || "reports",
     token: ghTokenEl.value.trim()
   };
+  next.mcp = {
+    enabled: mcpEnabledEl.checked,
+    url: mcpUrlEl.value.trim(),
+    token: mcpTokenEl.value.trim()
+  };
 
   await chrome.storage.local.set({ settings: next });
   clearDirty();
@@ -228,11 +243,38 @@ topSaveBtn?.addEventListener("click", saveAllSettings);
   "#ai-filter",
   "#threat-list",
   "#ad-cta",
-  "#blocked-keywords-card"
+  "#blocked-keywords-card",
+  "#mcp-advanced"
 ].forEach((sel) => {
   const section = document.querySelector(sel);
   section?.addEventListener("input", markDirty);
   section?.addEventListener("change", markDirty);
+});
+
+mcpTestBtn?.addEventListener("click", async () => {
+  mcpTestBtn.disabled = true;
+  mcpStatusEl.textContent = "Connecting to MCP server...";
+  try {
+    const res = await chrome.runtime.sendMessage({
+      type: "TEST_MCP_CONNECTION",
+      mcpConfig: {
+        enabled: mcpEnabledEl.checked,
+        url: mcpUrlEl.value.trim(),
+        token: mcpTokenEl.value.trim()
+      }
+    });
+    if (res?.ok) {
+      const names = (res.tools || []).slice(0, 6).map((t) => t.name).join(", ");
+      const more = res.tools?.length > 6 ? `, +${res.tools.length - 6} more` : "";
+      mcpStatusEl.textContent = `Connected! Discovered ${res.tools?.length || 0} tool(s)${names ? `: ${names}${more}` : ""}`;
+    } else {
+      mcpStatusEl.textContent = `Error: ${res?.error || "MCP connection failed"}`;
+    }
+  } catch (err) {
+    mcpStatusEl.textContent = `Error: ${err.message}`;
+  } finally {
+    mcpTestBtn.disabled = false;
+  }
 });
 
 testBtn.addEventListener("click", async () => {

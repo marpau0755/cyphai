@@ -27,6 +27,7 @@
         <a href="#threat-list">Threat List</a>
         <a href="#ad-cta">Ad Action Buttons</a>
         <a href="#blocked-keywords-card">Blocked Keywords</a>
+        <a href="#mcp-advanced">MCP (Advanced)</a>
       </nav>
     </aside>
 
@@ -222,6 +223,33 @@
       <h2>Blocked Keywords</h2>
       <p class="hint">One keyword or phrase per line. Matching feed items/articles will be hidden instantly.</p>
       <textarea id="blocked-keywords" rows="5" placeholder="sponsored&#10;clickbait"></textarea>
+    </section>
+
+    <section id="mcp-advanced" class="card">
+      <details>
+        <summary style="cursor:pointer; font-weight:700; font-size:15px;">MCP Servers (Advanced / Power Users)</summary>
+        <div style="display:flex; flex-direction:column; gap:10px; margin-top:12px;">
+          <p class="hint" style="margin-bottom:0;">
+            Connect an HTTP/SSE Model Context Protocol (MCP) server URL so OpenAI-compatible, Ollama, or Remote models can call external tools during chat.
+          </p>
+          <label class="toggle-row">
+            <span>Enable Remote MCP Tools</span>
+            <input type="checkbox" id="mcp-enabled" />
+          </label>
+          <label>
+            MCP Server URL (Streamable HTTP / JSON-RPC)
+            <input type="url" id="mcp-url" placeholder="https://mcp.example.com/mcp" />
+          </label>
+          <label>
+            Bearer Token / API Key (optional)
+            <input type="password" id="mcp-token" placeholder="Bearer token..." />
+          </label>
+          <div class="actions">
+            <button id="mcp-test-btn" class="secondary-btn" type="button">Test &amp; Discover Tools</button>
+            <span id="mcp-status" class="status"></span>
+          </div>
+        </div>
+      </details>
     </section>
 
     <div class="actions">

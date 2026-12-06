@@ -38,6 +38,11 @@ const DEFAULT_SETTINGS = {
     branch: "main",
     folder: "reports",
     token: ""
+  },
+  mcp: {
+    enabled: false,
+    url: "",
+    token: ""
   }
 };
 
@@ -56,6 +61,10 @@ function mergeDefaults(existing = {}) {
     github: {
       ...DEFAULT_SETTINGS.github,
       ...(existing.github || {})
+    },
+    mcp: {
+      ...DEFAULT_SETTINGS.mcp,
+      ...(existing.mcp || {})
     }
   };
 }
@@ -228,6 +237,13 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
     return true;
   }
 
+  if (message.type === "TEST_MCP_CONNECTION") {
+    listMcpTools(message.mcpConfig)
+      .then((result) => sendResponse({ ok: true, ...result }))
+      .catch((err) => sendResponse({ ok: false, error: err.message }));
+    return true;
+  }
+
   if (message.type === "UPDATE_THREAT_LIST") {
     updateThreatList(message.sourceKey)
       .then((result) => sendResponse({ ok: true, ...result }))
@@ -286,26 +302,174 @@ async function handleAiChat(messages, overrideAi = null, maxTokens = 4096) {
     headers["Authorization"] = `Bearer ${ai.apiKey}`;
   }
 
-  const res = await fetch(endpoint, {
+  let mcpSession = null;
+  let openAiTools = [];
+  if (!overrideAi && settings.mcp?.enabled && settings.mcp?.url?.trim()) {
+    try {
+      const discovered = await listMcpTools(settings.mcp);
+      mcpSession = discovered.sessionId || null;
+      openAiTools = (discovered.tools || []).map((t) => ({
+        type: "function",
+        function: {
+          name: t.name,
+          description: t.description || "",
+          parameters: t.inputSchema || { type: "object", properties: {} }
+        }
+      }));
+    } catch (err) {
+      console.warn("CyphAI MCP discovery skipped:", err.message);
+    }
+  }
+
+  const convo = [...messages];
+  for (let round = 0; round < 5; round += 1) {
+    const payload = {
+      model: ai.model || "llama3.2:3b",
+      messages: convo,
+      temperature: 0.2
+    };
+    if (openAiTools.length > 0) {
+      payload.tools = openAiTools;
+    }
+
+    const res = await fetch(endpoint, {
+      method: "POST",
+      headers,
+      body: JSON.stringify(payload)
+    });
+
+    if (!res.ok) {
+      const text = await res.text();
+      if (res.status === 403 && endpoint.includes("11434")) {
+        throw new Error('Ollama blocked the extension origin (403). Start Ollama with OLLAMA_ORIGINS="*" and try again.');
+      }
+      throw new Error(`LLM request failed (${res.status}): ${text.slice(0, 200)}`);
+    }
+
+    const data = await res.json();
+    const msg = data?.choices?.[0]?.message;
+    const toolCalls = msg?.tool_calls;
+
+    if (!Array.isArray(toolCalls) || toolCalls.length === 0) {
+      return msg?.content || "No response returned.";
+    }
+
+    convo.push({
+      role: "assistant",
+      content: msg.content || "",
+      tool_calls: toolCalls
+    });
+
+    for (const tc of toolCalls) {
+      const toolName = tc?.function?.name;
+      let toolArgs = {};
+      try {
+        toolArgs = tc?.function?.arguments ? JSON.parse(tc.function.arguments) : {};
+      } catch {
+        toolArgs = {};
+      }
+      let resultText = "";
+      try {
+        resultText = await callMcpTool(settings.mcp, toolName, toolArgs, mcpSession);
+      } catch (err) {
+        resultText = `Tool error: ${err.message}`;
+      }
+      convo.push({
+        role: "tool",
+        tool_call_id: tc.id,
+        content: resultText
+      });
+    }
+  }
+
+  return "Reached maximum MCP tool-calling steps without a final answer.";
+}
+
+async function mcpRpc(mcpConfig, method, params = {}, sessionId = null) {
+  const url = (mcpConfig?.url || "").trim();
+  if (!url) throw new Error("No MCP Server URL configured.");
+  const headers = {
+    "Content-Type": "application/json",
+    Accept: "application/json, text/event-stream"
+  };
+  if (mcpConfig?.token?.trim()) {
+    headers["Authorization"] = `Bearer ${mcpConfig.token.trim()}`;
+  }
+  if (sessionId) {
+    headers["Mcp-Session-Id"] = sessionId;
+  }
+
+  const res = await fetch(url, {
     method: "POST",
     headers,
     body: JSON.stringify({
-      model: ai.model || "llama3.2:3b",
-      messages,
-      temperature: 0.2
+      jsonrpc: "2.0",
+      id: Date.now() + Math.floor(Math.random() * 1000),
+      method,
+      params
     })
   });
 
   if (!res.ok) {
-    const text = await res.text();
-    if (res.status === 403 && endpoint.includes("11434")) {
-      throw new Error('Ollama blocked the extension origin (403). Start Ollama with OLLAMA_ORIGINS="*" and try again.');
-    }
-    throw new Error(`LLM request failed (${res.status}): ${text.slice(0, 200)}`);
+    const errText = await res.text();
+    throw new Error(`MCP ${method} failed (${res.status}): ${errText.slice(0, 180)}`);
   }
 
-  const data = await res.json();
-  return data?.choices?.[0]?.message?.content || "No response returned.";
+  const nextSessionId = res.headers.get("Mcp-Session-Id") || sessionId;
+  const contentType = res.headers.get("content-type") || "";
+  let parsed = null;
+
+  if (contentType.includes("text/event-stream")) {
+    const raw = await res.text();
+    const lines = raw.split(/\r?\n/);
+    for (const line of lines) {
+      if (!line.startsWith("data:")) continue;
+      const chunk = line.slice(5).trim();
+      if (!chunk || chunk === "[DONE]") continue;
+      try {
+        const obj = JSON.parse(chunk);
+        if (obj.result !== undefined || obj.error !== undefined) {
+          parsed = obj;
+        }
+      } catch {
+        // Ignore partial SSE lines
+      }
+    }
+  } else {
+    parsed = await res.json();
+  }
+
+  if (parsed?.error) {
+    throw new Error(parsed.error.message || `MCP error in ${method}`);
+  }
+  return { result: parsed?.result, sessionId: nextSessionId };
+}
+
+async function listMcpTools(mcpConfig) {
+  let sessionId = null;
+  try {
+    const init = await mcpRpc(mcpConfig, "initialize", {
+      protocolVersion: "2024-11-05",
+      capabilities: {},
+      clientInfo: { name: "CyphAI", version: "0.3.0" }
+    });
+    sessionId = init.sessionId;
+  } catch {
+    // Some stateless MCP endpoints allow tools/list directly without initialize
+  }
+  const { result, sessionId: finalSession } = await mcpRpc(mcpConfig, "tools/list", {}, sessionId);
+  const tools = Array.isArray(result?.tools) ? result.tools : [];
+  return { tools, sessionId: finalSession };
+}
+
+async function callMcpTool(mcpConfig, name, args = {}, sessionId = null) {
+  const { result } = await mcpRpc(mcpConfig, "tools/call", { name, arguments: args }, sessionId);
+  if (Array.isArray(result?.content)) {
+    return result.content
+      .map((item) => (typeof item?.text === "string" ? item.text : JSON.stringify(item)))
+      .join("\n");
+  }
+  return typeof result === "string" ? result : JSON.stringify(result ?? {});
 }
 
 async function testAiConnection(aiConfig) {
