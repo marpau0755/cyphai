@@ -209,6 +209,7 @@ function syncChatAvailability() {
 function syncMasterState() {
   const isEnabled = masterToggle.checked;
   document.querySelectorAll(".container > section.card").forEach((card) => {
+    if (card.id === "popup-status-card") return;
     card.classList.toggle("disabled-card", !isEnabled);
   });
   popupWebgpuModel.disabled = !isEnabled;
