@@ -301,12 +301,36 @@ mcpTestBtn?.addEventListener("click", async () => {
 });
 
 testBtn.addEventListener("click", async () => {
+  const cfg = buildAiConfig();
+  if (cfg.mode === "webgpu") {
+    try {
+      const status = await chrome.runtime.sendMessage({ type: "WEBGPU_STATUS" });
+      if (!status?.loaded || status.modelId !== cfg.webgpuModel) {
+        const sizeMap = {
+          "Llama-3.2-1B-Instruct-q4f16_1-MLC": "~700 MB",
+          "SmolLM2-1.7B-Instruct-q4f16_1-MLC": "~1.0 GB",
+          "Llama-3.2-3B-Instruct-q4f16_1-MLC": "~1.8 GB"
+        };
+        const size = sizeMap[cfg.webgpuModel] || "~700 MB - 1.8 GB";
+        const ok = window.confirm(
+          `Loading this In-Browser WebGPU model will download ${size} of model weights into your browser cache on first run (stored locally for offline use).\n\nContinue?`
+        );
+        if (!ok) {
+          testStatusEl.textContent = "Model download cancelled.";
+          return;
+        }
+      }
+    } catch {
+      // Proceed to test connection if status check fails
+    }
+  }
+
   testBtn.disabled = true;
   testStatusEl.textContent = "Testing connection (WebGPU may download on first run)...";
   try {
     const res = await chrome.runtime.sendMessage({
       type: "TEST_AI_CONNECTION",
-      aiConfig: buildAiConfig()
+      aiConfig: cfg
     });
     testStatusEl.textContent = res?.ok ? res.message : `Error: ${res?.error || "Test failed"}`;
   } catch (err) {
