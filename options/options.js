@@ -438,6 +438,16 @@ optCopyMkdirBtn?.addEventListener("click", async () => {
   }
 });
 
+optStarterSelect?.addEventListener("change", async () => {
+  if (!window.PageLensWorkspace) return;
+  try {
+    await window.PageLensWorkspace.createStarterTemplates(optStarterSelect.value, { overwriteAgents: true });
+    await refreshOptionsWorkspace(false);
+  } catch (err) {
+    optWsStatus.textContent = `Bundle switch error: ${err.message}`;
+  }
+});
+
 optCreateTemplatesBtn?.addEventListener("click", async () => {
   if (!window.PageLensWorkspace) return;
   optCreateTemplatesBtn.disabled = true;
@@ -474,6 +484,9 @@ async function refreshOptionsWorkspace(requestPermission = false) {
       optMountBtn.textContent = "Change Mounted Folder";
       optWsSuggest?.classList.add("hidden");
       optStarterRow?.classList.remove("hidden");
+      if (optStarterSelect && ctx.hasAgentsMd) {
+        optStarterSelect.value = ctx.bundleType || "everyday";
+      }
       optCreateTemplatesBtn?.classList.toggle("hidden", Boolean(ctx.hasAgentsMd));
       agentsRulesCard?.classList.remove("card-alert-yellow");
       renderOptionsWorkspaceList(ctx);
