@@ -103,4 +103,5 @@ Open `demo/test-page.html` in your browser (with **Allow access to file URLs** e
 ## Privacy & Open-Source Note
 
 - **Zero Telemetry:** CyphAI has no analytics, no tracking, and no backend servers.
+- **Hardware & Power-User Disclaimer:** Local WebGPU inference runs directly on your device's GPU/memory. Everyday users should stick with the default `Llama 3.2 1B` model. Larger models (`1.7B` / `3B`), Mounted Context multi-agent pipelines, and Remote MCP tools are intended for experienced users with capable hardware and are used at your own risk under the MIT License ("AS IS", without warranty of any kind).
 - **Evolving Sites:** Social platforms (like Facebook) frequently change DOM class names and rendering patterns. Contributions and selector updates via pull requests are welcome.

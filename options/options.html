@@ -102,7 +102,10 @@
             <option value="Llama-3.2-3B-Instruct-q4f16_1-MLC">Llama 3.2 3B Instruct (~1.8 GB, Smarter)</option>
           </select>
         </label>
-        <p class="hint">Requires Chrome or Edge with WebGPU enabled. First-time setup downloads ~700 MB – 1.8 GB of model weights into your browser cache (stored locally for offline use).</p>
+        <p class="hint">
+          Requires Chrome or Edge with WebGPU enabled. First-time setup downloads ~700 MB – 1.8 GB of model weights into your browser cache (stored locally for offline use).
+          <strong>Everyday users:</strong> stick with <code>Llama 3.2 1B</code>. Larger models (<code>1.7B</code> / <code>3B</code>) require more GPU memory and are recommended only for experienced users with capable hardware—use at your own discretion.
+        </p>
       </div>
 
       <div id="http-section" class="sub-panel hidden">
@@ -136,7 +139,7 @@
 
     <section id="agents-rules" class="card">
       <h2>Agents &amp; Rules (Mounted Context Folder — Optional)</h2>
-      <p class="hint">Optional for power users: mount a local folder to add agent roles to <code>AGENTS.md</code> or rule files to <code>rules/</code>.</p>
+      <p class="hint"><strong>Experienced / power users only:</strong> mount a local folder to add agent roles to <code>AGENTS.md</code> or rule files to <code>rules/</code>. Everyday users do not need this—multi-agent pipelines run multiple LLM passes and are not advised on low-memory or integrated-GPU devices.</p>
       <div id="opt-ws-status" class="hint" style="margin-bottom:4px;">Checking mounted folder...</div>
       <div id="opt-ws-suggest" class="hint" style="margin-bottom:8px;">
         Suggested folder: <code id="opt-suggest-path">C:\Workspace\CyphAI</code>
