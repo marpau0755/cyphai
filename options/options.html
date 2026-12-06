@@ -19,10 +19,10 @@
       <div class="sidebar-title">CyphAI Settings</div>
       <nav>
         <a href="#appearance">Appearance</a>
-        <a href="#content-shield">Content &amp; Scam Shield</a>
         <a href="#ai-engine">AI Engine Mode</a>
         <a href="#agents-rules">Agents &amp; Rules</a>
         <a href="#github-backup">GitHub Backup</a>
+        <a href="#content-shield">Content &amp; Scam Shield</a>
         <a href="#ai-filter">AI Feed Filter</a>
         <a href="#threat-list">Threat List</a>
         <a href="#ad-cta">Ad Action Buttons</a>
@@ -44,37 +44,6 @@
           <option value="dark">Dark</option>
         </select>
       </label>
-    </section>
-
-    <section id="content-shield" class="card">
-      <div class="card-header-row">
-        <div>
-          <h2>Content &amp; Scam Shield</h2>
-          <p class="hint" style="margin-bottom:0;">Toggle page filtering and scam protection features on or off.</p>
-        </div>
-        <label class="switch" title="Enable Content &amp; Scam Shield">
-          <input type="checkbox" id="opt-enabled" />
-          <span class="slider"></span>
-        </label>
-      </div>
-      <div id="opt-filter-group" class="toggle-list">
-        <label class="toggle-row">
-          <span>🛡️ Scam Shield (Fraud &amp; Scareware)</span>
-          <input type="checkbox" id="opt-filter-scam" />
-        </label>
-        <label class="toggle-row">
-          <span>Hide Ads &amp; Sponsored</span>
-          <input type="checkbox" id="opt-filter-ads" />
-        </label>
-        <label class="toggle-row">
-          <span>Blur Mature / Sensitive</span>
-          <input type="checkbox" id="opt-filter-mature" />
-        </label>
-        <label class="toggle-row">
-          <span>Hide Sidebars &amp; Clutter</span>
-          <input type="checkbox" id="opt-filter-clutter" />
-        </label>
-      </div>
     </section>
 
     <section id="ai-engine" class="card">
@@ -218,6 +187,37 @@
         Personal Access Token (Contents: Read &amp; Write)
         <input type="password" id="gh-token" placeholder="github_pat_..." />
       </label>
+    </section>
+
+    <section id="content-shield" class="card">
+      <div class="card-header-row">
+        <div>
+          <h2>Content &amp; Scam Shield</h2>
+          <p class="hint" style="margin-bottom:0;">Toggle page filtering and scam protection features on or off.</p>
+        </div>
+        <label class="switch" title="Enable Content &amp; Scam Shield">
+          <input type="checkbox" id="opt-enabled" />
+          <span class="slider"></span>
+        </label>
+      </div>
+      <div id="opt-filter-group" class="toggle-list">
+        <label class="toggle-row">
+          <span>🛡️ Scam Shield (Fraud &amp; Scareware)</span>
+          <input type="checkbox" id="opt-filter-scam" />
+        </label>
+        <label class="toggle-row">
+          <span>Hide Ads &amp; Sponsored</span>
+          <input type="checkbox" id="opt-filter-ads" />
+        </label>
+        <label class="toggle-row">
+          <span>Blur Mature / Sensitive</span>
+          <input type="checkbox" id="opt-filter-mature" />
+        </label>
+        <label class="toggle-row">
+          <span>Hide Sidebars &amp; Clutter</span>
+          <input type="checkbox" id="opt-filter-clutter" />
+        </label>
+      </div>
     </section>
 
     <section id="ai-filter" class="card">
