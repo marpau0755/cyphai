@@ -44,15 +44,20 @@
 
     <!-- Local AI & Content status bar (load/configure in Settings) -->
     <section class="card">
-      <div class="chat-header">
-        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
-          <span id="popup-model-badge" class="muted" style="margin:0;">Model not loaded</span>
-          <span class="muted" style="margin:0;">·</span>
-          <span id="popup-content-badge" class="muted" style="margin:0;">Content not loaded</span>
+      <div class="status-grid">
+        <div id="popup-model-pill" class="status-pill is-red">
+          <span class="status-dot"></span>
+          <span id="popup-model-badge">Model not loaded</span>
         </div>
-        <button id="popup-open-settings-btn" type="button" class="link-btn">Settings</button>
+        <div id="popup-content-pill" class="status-pill is-red">
+          <span class="status-dot"></span>
+          <span id="popup-content-badge">Content not loaded</span>
+        </div>
       </div>
-      <div id="popup-model-hint" class="muted" style="margin-top:4px;">Use Settings (⚙️) to load a model or content folder.</div>
+      <div id="popup-model-hint-row" class="chat-header" style="margin-top:6px;">
+        <span id="popup-model-hint" class="muted" style="margin:0;">Use Settings (⚙️) to load.</span>
+        <button id="popup-open-settings-btn" type="button" class="link-btn">Open Settings</button>
+      </div>
       <div id="webgpu-progress-wrap" class="progress-wrap hidden" style="margin-top:6px;">
         <div id="webgpu-progress-bar" class="progress-bar"></div>
       </div>

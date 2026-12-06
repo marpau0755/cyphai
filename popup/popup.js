@@ -8,8 +8,11 @@ const scamStatus = document.getElementById("scam-status");
 
 const openAboutBtn = document.getElementById("open-about");
 const openOptionsBtn = document.getElementById("open-options");
+const popupModelPill = document.getElementById("popup-model-pill");
 const popupModelBadge = document.getElementById("popup-model-badge");
+const popupContentPill = document.getElementById("popup-content-pill");
 const popupContentBadge = document.getElementById("popup-content-badge");
+const popupModelHintRow = document.getElementById("popup-model-hint-row");
 const popupModelHint = document.getElementById("popup-model-hint");
 const popupOpenSettingsBtn = document.getElementById("popup-open-settings-btn");
 
@@ -266,12 +269,18 @@ function syncStatusSummary() {
   const mode = settings?.ai?.mode || "webgpu";
   const modelReady = mode !== "webgpu" || isWebgpuLoaded;
   const contentReady = Boolean(mountedContext?.mounted && !mountedContext?.needsPermission);
+
+  popupModelPill?.classList.toggle("is-green", modelReady);
+  popupModelPill?.classList.toggle("is-red", !modelReady);
+  popupContentPill?.classList.toggle("is-green", contentReady);
+  popupContentPill?.classList.toggle("is-red", !contentReady);
   popupContentBadge.textContent = contentReady ? "Content loaded" : "Content not loaded";
+
   if (!modelReady || !contentReady) {
     popupModelHint.textContent = "Use Settings (⚙️) to load.";
-    popupModelHint.classList.remove("hidden");
+    popupModelHintRow?.classList.remove("hidden");
   } else {
-    popupModelHint.classList.add("hidden");
+    popupModelHintRow?.classList.add("hidden");
   }
 }
 
@@ -380,8 +389,10 @@ async function refreshWebgpuStatus() {
     } else if (status?.loading) {
       isWebgpuLoaded = false;
       popupModelBadge.textContent = "Loading model...";
+      popupModelPill?.classList.remove("is-green");
+      popupModelPill?.classList.add("is-red");
       popupModelHint.textContent = status.progressText || "Loading model...";
-      popupModelHint.classList.remove("hidden");
+      popupModelHintRow?.classList.remove("hidden");
       unloadWebgpuBtn.classList.add("hidden");
       loadWebgpuBtn.textContent = "Downloading / Loading...";
       loadWebgpuBtn.disabled = true;
@@ -414,7 +425,7 @@ chrome.runtime.onMessage.addListener((msg) => {
     webgpuStatus.textContent = msg.text || `Loading (${pct}%)...`;
     popupModelBadge.textContent = `Loading model (${pct}%)...`;
     popupModelHint.textContent = msg.text || `Loading (${pct}%)...`;
-    popupModelHint.classList.remove("hidden");
+    popupModelHintRow?.classList.remove("hidden");
     if (msg.progress >= 1) {
       isWebgpuLoaded = true;
       popupModelBadge.textContent = "Model loaded";
