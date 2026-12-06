@@ -357,6 +357,21 @@ textarea {
   padding-top: 6px;
 }
 
+.subsection-box {
+  margin-top: 8px;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--input-bg);
+}
+
+.subsection-title {
+  margin: 0 0 2px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+}
+
 .hidden {
   display: none;
 }

@@ -170,28 +170,31 @@
         <button id="opt-create-templates-btn" class="secondary-btn" type="button">Create Starter Files</button>
       </div>
       <div id="opt-ws-list" class="ws-list hidden"></div>
-      <label>
-        Type
-        <select id="opt-skill-kind">
-          <option value="agent">Agent / Skill (AGENTS.md)</option>
-          <option value="rule">Rule File (rules/*.md)</option>
-        </select>
-      </label>
-      <label>
-        Name
-        <input type="text" id="opt-skill-name" placeholder="@Auditor (or banking-checks for a rule)" />
-      </label>
-      <label id="opt-skill-sub-wrap">
-        Subtitle (Optional, for Agents)
-        <input type="text" id="opt-skill-sub" placeholder="e.g. Financial & SEO Reviewer" />
-      </label>
-      <label>
-        Instructions
-        <textarea id="opt-skill-body" rows="4" placeholder="Describe what this agent or rule should do..."></textarea>
-      </label>
-      <div class="actions">
-        <button id="opt-skill-save-btn" class="secondary-btn" type="button">Save to Mounted Folder</button>
-        <span id="opt-skill-status" class="status"></span>
+      <div class="sub-panel subsection-box">
+        <h3 class="subsection-title">Add Custom Agent or Rule</h3>
+        <label>
+          Type
+          <select id="opt-skill-kind">
+            <option value="agent">Agent / Skill (AGENTS.md)</option>
+            <option value="rule">Rule File (rules/*.md)</option>
+          </select>
+        </label>
+        <label>
+          Name
+          <input type="text" id="opt-skill-name" placeholder="@Auditor (or banking-checks for a rule)" />
+        </label>
+        <label id="opt-skill-sub-wrap">
+          Subtitle (Optional, for Agents)
+          <input type="text" id="opt-skill-sub" placeholder="e.g. Financial & SEO Reviewer" />
+        </label>
+        <label>
+          Instructions
+          <textarea id="opt-skill-body" rows="4" placeholder="Describe what this agent or rule should do..."></textarea>
+        </label>
+        <div class="actions">
+          <button id="opt-skill-save-btn" class="secondary-btn" type="button">Save to Mounted Folder</button>
+          <span id="opt-skill-status" class="status"></span>
+        </div>
       </div>
     </section>
 
