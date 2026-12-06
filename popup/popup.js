@@ -9,6 +9,7 @@ const scamStatus = document.getElementById("scam-status");
 const openAboutBtn = document.getElementById("open-about");
 const openOptionsBtn = document.getElementById("open-options");
 const popupModelBadge = document.getElementById("popup-model-badge");
+const popupContentBadge = document.getElementById("popup-content-badge");
 const popupModelHint = document.getElementById("popup-model-hint");
 const popupOpenSettingsBtn = document.getElementById("popup-open-settings-btn");
 
@@ -252,13 +253,26 @@ async function loadSettings() {
   if (mode === "webgpu") {
     refreshWebgpuStatus();
   } else {
-    popupModelBadge.textContent = `Ready: ${modeNames[mode] || mode}`;
-    popupModelHint.classList.add("hidden");
+    popupModelBadge.textContent = "Model loaded";
     webgpuProgressWrap.classList.add("hidden");
+    syncStatusSummary();
   }
   syncGithubButton();
   await refreshWorkspace({ requestPermission: false });
   syncMasterState();
+}
+
+function syncStatusSummary() {
+  const mode = settings?.ai?.mode || "webgpu";
+  const modelReady = mode !== "webgpu" || isWebgpuLoaded;
+  const contentReady = Boolean(mountedContext?.mounted && !mountedContext?.needsPermission);
+  popupContentBadge.textContent = contentReady ? "Content loaded" : "Content not loaded";
+  if (!modelReady || !contentReady) {
+    popupModelHint.textContent = "Use Settings (⚙️) to load.";
+    popupModelHint.classList.remove("hidden");
+  } else {
+    popupModelHint.classList.add("hidden");
+  }
 }
 
 function syncGithubButton() {
@@ -338,6 +352,8 @@ async function refreshWorkspace({ requestPermission = false } = {}) {
     updateRoleDescription();
   } catch (err) {
     workspaceStatus.textContent = `Workspace error: ${err.message}`;
+  } finally {
+    syncStatusSummary();
   }
 }
 
@@ -347,8 +363,8 @@ async function refreshWebgpuStatus() {
     const selectedModel = popupWebgpuModel.value;
     if (status?.loaded) {
       isWebgpuLoaded = true;
-      popupModelBadge.textContent = `Model ready: ${status.modelId}`;
-      popupModelHint.classList.add("hidden");
+      popupModelBadge.textContent = "Model loaded";
+      syncStatusSummary();
       unloadWebgpuBtn.classList.remove("hidden");
       unloadWebgpuBtn.disabled = false;
       if (status.modelId !== selectedModel) {
@@ -375,8 +391,7 @@ async function refreshWebgpuStatus() {
     } else {
       isWebgpuLoaded = false;
       popupModelBadge.textContent = "Model not loaded";
-      popupModelHint.textContent = "Load an LLM from Settings (⚙️) first.";
-      popupModelHint.classList.remove("hidden");
+      syncStatusSummary();
       webgpuProgressWrap.classList.add("hidden");
       unloadWebgpuBtn.classList.add("hidden");
       loadWebgpuBtn.textContent = "Load Local AI (Free, Offline)";
@@ -402,8 +417,8 @@ chrome.runtime.onMessage.addListener((msg) => {
     popupModelHint.classList.remove("hidden");
     if (msg.progress >= 1) {
       isWebgpuLoaded = true;
-      popupModelBadge.textContent = "Model ready";
-      popupModelHint.classList.add("hidden");
+      popupModelBadge.textContent = "Model loaded";
+      syncStatusSummary();
       webgpuProgressWrap.classList.add("hidden");
       loadWebgpuBtn.textContent = "Local AI Ready (Loaded)";
       loadWebgpuBtn.disabled = true;

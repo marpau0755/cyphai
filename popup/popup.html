@@ -42,13 +42,17 @@
       <div id="scam-status" class="status-line hidden"></div>
     </section>
 
-    <!-- Local AI status bar (load/configure model in Settings) -->
+    <!-- Local AI & Content status bar (load/configure in Settings) -->
     <section class="card">
       <div class="chat-header">
-        <span id="popup-model-badge" class="muted" style="margin:0;">Model not loaded</span>
-        <button id="popup-open-settings-btn" type="button" class="link-btn">Open Settings</button>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+          <span id="popup-model-badge" class="muted" style="margin:0;">Model not loaded</span>
+          <span class="muted" style="margin:0;">·</span>
+          <span id="popup-content-badge" class="muted" style="margin:0;">Content not loaded</span>
+        </div>
+        <button id="popup-open-settings-btn" type="button" class="link-btn">Settings</button>
       </div>
-      <div id="popup-model-hint" class="muted" style="margin-top:4px;">Load an LLM from Settings (⚙️) first.</div>
+      <div id="popup-model-hint" class="muted" style="margin-top:4px;">Use Settings (⚙️) to load a model or content folder.</div>
       <div id="webgpu-progress-wrap" class="progress-wrap hidden" style="margin-top:6px;">
         <div id="webgpu-progress-bar" class="progress-bar"></div>
       </div>
