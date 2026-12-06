@@ -835,8 +835,9 @@ aiAskBtn.addEventListener("click", async () => {
     thinkingBubble.textContent = finalAnswer;
     chatHistory.push({ role: "user", content: question });
     chatHistory.push({ role: "assistant", content: finalAnswer });
-    if (chatHistory.length > 6) {
-      chatHistory = chatHistory.slice(-6);
+    const maxHistory = Number(settings?.chatHistoryLimit) || 6;
+    if (chatHistory.length > maxHistory) {
+      chatHistory = chatHistory.slice(-maxHistory);
     }
 
     lastExportData = {

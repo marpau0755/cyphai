@@ -26,6 +26,7 @@ const DEFAULT_SETTINGS = {
   ],
   aiFilterTopics: [],
   aiFilterRule: "",
+  chatHistoryLimit: 6,
   threatAutoUpdate: true,
   ai: {
     mode: "webgpu", // "webgpu" | "ollama" | "remote" | "openai"

@@ -14,6 +14,7 @@ const webgpuModelEl = document.getElementById("webgpu-model");
 const aiEndpointEl = document.getElementById("ai-endpoint");
 const aiModelEl = document.getElementById("ai-model");
 const aiKeyEl = document.getElementById("ai-key");
+const chatHistoryLimitEl = document.getElementById("chat-history-limit");
 const ollamaTip = document.getElementById("ollama-tip");
 
 const testBtn = document.getElementById("test-btn");
@@ -223,6 +224,7 @@ async function load() {
   aiEndpointEl.value = ai.endpoint || PRESETS.ollama.endpoint;
   aiModelEl.value = ai.model || PRESETS.ollama.model;
   aiKeyEl.value = ai.apiKey || "";
+  if (chatHistoryLimitEl) chatHistoryLimitEl.value = String(settings?.chatHistoryLimit || 6);
 
   aiFilterRuleEl.value = settings?.aiFilterRule || "";
   threatAutoUpdateEl.checked = settings?.threatAutoUpdate !== false;
@@ -315,6 +317,7 @@ async function saveAllSettings() {
   next.adCtaKeywords = Array.from(adCtaGridEl.querySelectorAll("input:checked")).map((cb) => cb.value);
 
   next.aiFilterRule = aiFilterRuleEl.value.trim();
+  next.chatHistoryLimit = Number(chatHistoryLimitEl?.value) || 6;
   next.threatAutoUpdate = threatAutoUpdateEl.checked;
   next.ai = buildAiConfig();
   next.github = {

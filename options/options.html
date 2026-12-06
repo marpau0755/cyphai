@@ -99,6 +99,18 @@
         </div>
       </div>
 
+      <label>
+        Conversation Memory (Chat History)
+        <select id="chat-history-limit">
+          <option value="6">6 messages (3 turns) — CyphAI Recommended</option>
+          <option value="12">12 messages (6 turns) — Balanced</option>
+          <option value="20">20 messages (10 turns) — Extended (Best for Ollama / API)</option>
+        </select>
+      </label>
+      <p class="hint">
+        Longer chat memory helps in multi-step Business reviews on Ollama/API, but may slow down or cause context drift on small 1B–3B WebGPU models.
+      </p>
+
       <div class="actions">
         <button id="test-btn" class="secondary-btn" type="button">Load / Test Model</button>
         <button id="unload-btn" class="secondary-btn" type="button">Stop / Unload Running Model</button>
