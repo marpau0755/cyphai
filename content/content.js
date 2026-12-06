@@ -366,14 +366,15 @@
     // 2. Visible "Ad" / "Sponsored" header labels (defeats hidden-span letter splitting & ::after)
     document.querySelectorAll("a, span, h2, h3, h4, b, strong").forEach((node) => {
       if (node.closest(".pagelens-hidden")) return;
-      if (node.children.length > 18) return; // skip huge containers
+      if (node.children.length > 45) return; // skip huge containers while allowing obfuscated letter spans
       const txt = getVisibleText(node);
       if (txt === "Ad" || txt === "Sponsored" || /^Ad\s*·/.test(txt) || /^Sponsored\s*·/.test(txt)) {
         hideFacebookUnit(node);
         return;
       }
       const after = getComputedStyle(node, "::after").content;
-      if (after === '"Ad"' || after === '"Sponsored"') {
+      const before = getComputedStyle(node, "::before").content;
+      if (after === '"Ad"' || after === '"Sponsored"' || before === '"Ad"' || before === '"Sponsored"') {
         hideFacebookUnit(node);
       }
     });
