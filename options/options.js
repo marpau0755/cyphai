@@ -55,6 +55,7 @@ const optSkillStatus = document.getElementById("opt-skill-status");
 
 const aiFilterRuleEl = document.getElementById("ai-filter-rule");
 const threatSourceEl = document.getElementById("threat-source");
+const threatAutoUpdateEl = document.getElementById("threat-auto-update");
 const updateThreatBtn = document.getElementById("update-threat-btn");
 const threatStatusEl = document.getElementById("threat-status");
 const adCtaGridEl = document.getElementById("ad-cta-grid");
@@ -177,6 +178,7 @@ async function load() {
   aiKeyEl.value = ai.apiKey || "";
 
   aiFilterRuleEl.value = settings?.aiFilterRule || "";
+  threatAutoUpdateEl.checked = settings?.threatAutoUpdate !== false;
   blockedKeywordsEl.value = (settings?.blockedKeywords || []).join("\n");
 
   const gh = settings?.github || {};
@@ -265,6 +267,7 @@ async function saveAllSettings() {
   next.adCtaKeywords = Array.from(adCtaGridEl.querySelectorAll("input:checked")).map((cb) => cb.value);
 
   next.aiFilterRule = aiFilterRuleEl.value.trim();
+  next.threatAutoUpdate = threatAutoUpdateEl.checked;
   next.ai = buildAiConfig();
   next.github = {
     repo: ghRepoEl.value.trim(),

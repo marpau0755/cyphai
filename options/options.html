@@ -239,6 +239,13 @@
           <option value="stevenblack">StevenBlack (Unified Adware &amp; Malware)</option>
         </select>
       </label>
+      <label class="toggle-row">
+        <span>Auto-update Threat List daily (every 24h)</span>
+        <input type="checkbox" id="threat-auto-update" />
+      </label>
+      <p class="hint" style="margin-bottom:4px;">
+        <strong>How auto-update works:</strong> When enabled, CyphAI checks for a fresh threat list once every 24 hours on browser startup or when turned on. <strong>CyphAI (Content &amp; Scam Shield) and Scam Shield must be ON</strong> for auto-update to run.
+      </p>
       <div class="actions">
         <button id="update-threat-btn" class="secondary-btn" type="button">Update Threat List Now</button>
         <span id="threat-status" class="status">Not updated yet</span>
