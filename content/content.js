@@ -318,6 +318,19 @@
       return ignoreDyn;
     }
 
+    const rail = el.closest('[role="complementary"], [data-pagelet="RightRail"]');
+    if (rail) {
+      let curr = el;
+      let best = null;
+      while (curr && curr !== rail) {
+        if (curr.offsetWidth >= 200 && curr.offsetHeight >= 80 && curr.offsetHeight <= 2600) {
+          best = curr;
+        }
+        curr = curr.parentElement;
+      }
+      return best || rail;
+    }
+
     // Fallback: walk up to the outermost card wrapper (<= 900px wide, <= 2600px tall) below [role="main"]
     let curr = el;
     let best = null;
@@ -351,7 +364,7 @@
       .forEach(hideFacebookUnit);
 
     // 2. Visible "Ad" / "Sponsored" header labels (defeats hidden-span letter splitting & ::after)
-    document.querySelectorAll("a, span").forEach((node) => {
+    document.querySelectorAll("a, span, h2, h3").forEach((node) => {
       if (node.closest(".pagelens-hidden")) return;
       if (node.children.length > 18) return; // skip huge containers
       const txt = getVisibleText(node);
